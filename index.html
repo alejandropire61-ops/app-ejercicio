@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090D" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>KINETIX 3D — Biomecánica & Rendimiento</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #09090D;
+      --surface: #12131A;
+      --surface-2: #1A1C26;
+      --border: #262938;
+      --text: #F4F5F8;
+      --muted: #8E94A8;
+      --agonist: #FF3B30;
+      --synergist: #FF9F0A;
+      --accent: #32D74B;
+      --blue: #0A84FF;
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      height: 100%;
+      overflow: hidden;
+      user-select: none;
+    }
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--bg);
+    }
+    header {
+      padding: 12px 16px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--agonist); box-shadow: 0 0 10px var(--agonist); }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.6px; }
+    .offline-badge {
+      font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 99px;
+      background: rgba(50, 215, 75, 0.14); color: var(--accent); border: 1px solid rgba(50, 215, 75, 0.3);
+    }
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 130px;
+      scroll-behavior: smooth;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Env Toggle */
+    .env-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--surface); padding: 4px; border-radius: 12px;
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .env-btn {
+      padding: 9px; border: none; border-radius: 9px; font-size: 13px; font-weight: 700;
+      background: transparent; color: var(--muted); cursor: pointer; transition: 0.2s;
+    }
+    .env-btn.active { background: var(--agonist); color: #fff; }
+
+    /* Day Strip */
+    .day-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .day-strip::-webkit-scrollbar { display: none; }
+    .day-pill {
+      flex: 0 0 auto; padding: 8px 12px; border-radius: 10px; background: var(--surface);
+      border: 1px solid var(--border); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .day-pill.active { border-color: var(--agonist); color: var(--text); background: var(--surface-2); }
+
+    /* Cards */
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; margin-bottom: 10px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .ex-title { font-size: 15px; font-weight: 700; line-height: 1.25; }
+    .ex-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .tag {
+      font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px;
+      background: var(--surface-2); color: var(--muted);
+    }
+    .tag.ago { background: rgba(255, 59, 48, 0.16); color: #FF6961; border: 1px solid rgba(255, 59, 48, 0.35); }
+    .tag.syn { background: rgba(255, 159, 10, 0.15); color: #FFB340; border: 1px solid rgba(255, 159, 10, 0.3); }
+    .btn-3d {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 10px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-3d:active { transform: scale(0.96); }
+
+    /* Logger Controls */
+    .pr-box {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .pr-summary { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+    .pr-summary strong { color: var(--text); }
+    .overload-tip {
+      font-size: 11px; color: var(--accent); background: rgba(50, 215, 75, 0.1);
+      padding: 5px 8px; border-radius: 7px;
+    }
+    .stepper-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .stepper {
+      background: var(--surface-2); border-radius: 9px; padding: 6px; text-align: center;
+      border: 1px solid var(--border);
+    }
+    .stepper label { display: block; font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+    .stepper-ctrl { display: flex; align-items: center; justify-content: space-between; }
+    .stepper-ctrl button {
+      width: 26px; height: 26px; border-radius: 6px; border: none; background: #262938;
+      color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .stepper-ctrl span { font-size: 13px; font-weight: 800; }
+    .log-btn {
+      width: 100%; padding: 9px; border-radius: 9px; border: none; background: var(--blue);
+      color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .set-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .set-chip {
+      font-size: 11px; background: #1E2230; padding: 4px 8px; border-radius: 6px; color: var(--text);
+    }
+
+    /* 3D Viewer */
+    #viewer-wrap {
+      position: relative; width: 100%; height: 54dvh; min-height: 340px;
+      background: radial-gradient(circle at 50% 40%, #171A26 0%, #09090D 78%);
+      border-radius: 16px; border: 1px solid var(--border); overflow: hidden;
+      touch-action: none;
+    }
+    #gl-canvas { width: 100%; height: 100%; display: block; }
+    .hud-top {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none;
+    }
+    .hud-badge {
+      background: rgba(9, 9, 13, 0.82); backdrop-filter: blur(6px);
+      border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; max-width: 72%;
+    }
+    .hud-badge h3 { font-size: 13px; font-weight: 800; }
+    .hud-badge p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .legend {
+      background: rgba(9, 9, 13, 0.82); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 8px; font-size: 10px;
+    }
+    .leg-item { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
+    .leg-item:last-child { margin-bottom: 0; }
+    .dot-ago { width: 8px; height: 8px; border-radius: 50%; background: var(--agonist); }
+    .dot-syn { width: 8px; height: 8px; border-radius: 50%; background: var(--synergist); }
+    .hud-controls {
+      position: absolute; bottom: 10px; left: 10px; right: 10px;
+      display: flex; gap: 6px; justify-content: center;
+    }
+    .ctrl-pill {
+      background: rgba(18, 19, 26, 0.9); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .ctrl-pill.active { border-color: var(--agonist); color: var(--agonist); }
+
+    /* Nutrition */
+    .macro-bar-wrap { margin-bottom: 10px; }
+    .macro-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .bar-bg { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+    .hand-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .hand-btn {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; text-align: left; color: var(--text); cursor: pointer;
+    }
+    .hand-btn:active { transform: scale(0.97); border-color: var(--accent); }
+    .hand-btn strong { display: block; font-size: 13px; }
+    .hand-btn span { font-size: 11px; color: var(--muted); }
+    .meal-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 10px; background: var(--surface-2); border-radius: 10px; margin-bottom: 6px;
+    }
+    .meal-item button {
+      background: var(--accent); color: #09090D; border: none; border-radius: 7px;
+      padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Sticky Rest Timer */
+    #rest-bar {
+      position: fixed; bottom: calc(58px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 496px;
+      background: rgba(18, 19, 26, 0.96); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 14px; padding: 8px 12px;
+      display: flex; justify-content: space-between; align-items: center; z-index: 20;
+    }
+    .timer-display { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--synergist); }
+    .timer-presets { display: flex; gap: 5px; }
+    .t-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 5px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 520px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + var(--safe-bottom)); z-index: 30;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 11px; font-weight: 700; padding: 4px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--agonist); }
+
+    /* Toast */
+    #toast {
+      position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: #09090D; font-weight: 800; font-size: 12px;
+      padding: 8px 14px; border-radius: 99px; z-index: 50; display: none;
+      box-shadow: 0 6px 20px rgba(50, 215, 75, 0.35);
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); padding: 9px 10px; border-radius: 9px; font-size: 13px; margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <h1>KINETIX 3D</h1>
+    </div>
+    <span class="offline-badge" id="net-status">LOCAL · OFFLINE READY</span>
+  </header>
+
+  <div id="toast"></div>
+
+  <main>
+    <!-- VISTA 1: ENTRENAMIENTO -->
+    <section id="view-train" class="view active">
+      <div class="env-switch">
+        <button class="env-btn active" id="btn-gym" onclick="setEnv('gym')">🏋️ Gimnasio</button>
+        <button class="env-btn" id="btn-home" onclick="setEnv('home')">🏠 Casa</button>
+      </div>
+      <div class="day-strip" id="day-strip"></div>
+      <div id="workout-list"></div>
+    </section>
+
+    <!-- VISTA 2: VISOR BIOMECÁNICO 3D -->
+    <section id="view-3d" class="view">
+      <div id="viewer-wrap">
+        <canvas id="gl-canvas"></canvas>
+        <div class="hud-top">
+          <div class="hud-badge">
+            <h3 id="hud-ex-name">Press Banca Plano</h3>
+            <p id="hud-ex-cue">Retracción escapular, codos a 45°, descenso controlado al esternón.</p>
+          </div>
+          <div class="legend">
+            <div class="leg-item"><span class="dot-ago"></span>Agonista</div>
+            <div class="leg-item"><span class="dot-syn"></span>Sinergista</div>
+          </div>
+        </div>
+        <div class="hud-controls">
+          <button class="ctrl-pill" id="btn-pause" onclick="togglePause()">⏸ Pausar</button>
+          <button class="ctrl-pill" id="btn-speed" onclick="toggleSpeed()">⚡ 1.0x</button>
+          <button class="ctrl-pill" onclick="resetCamera()">🎯 Centrar</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:10px;">
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Selector Rápido de Simulación</div>
+        <select id="sim-select" onchange="selectSimExercise(this.value)" style="width:100%;padding:9px;border-radius:9px;background:#1A1C26;color:#F4F5F8;border:1px solid #262938;font-size:13px;"></select>
+      </div>
+    </section>
+
+    <!-- VISTA 3: NUTRICIÓN CERO BÁSCULA -->
+    <section id="view-nutri" class="view">
+      <div class="env-switch">
+        <button class="env-btn active" id="btn-day-train" onclick="setDayType('train')">🔥 Día Entreno (2,600 kcal)</button>
+        <button class="env-btn" id="btn-day-rest" onclick="setDayType('rest')">🧘 Descanso (2,300 kcal)</button>
+      </div>
+
+      <div class="card">
+        <div class="macro-bar-wrap">
+          <div class="macro-label"><span>Calorías Totales</span><span id="kcal-text">0 / 2600 kcal</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="kcal-bar" style="width:0%;background:var(--agonist);"></div></div>
+        </div>
+        <div class="macro-bar-wrap" style="margin-bottom:0;">
+          <div class="macro-label"><span>Proteína Objetivo (Modelo 4)</span><span id="prot-text">0 / 150 g</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="prot-bar" style="width:0%;background:var(--accent);"></div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11px;color:var(--muted);">
+          <span id="macros-sub">Carbs: 0g · Grasas: 0g</span>
+          <button class="btn-3d" onclick="resetTodayNutrition()">Reiniciar Hoy</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:800;">✋ Método de Porciones con la Mano (1 Toque)</div>
+        <div class="hand-grid">
+          <button class="hand-btn" onclick="addPortion('Palma Proteína', 165, 28, 0, 5)">
+            <strong>🖐️ 1 Palma Proteína</strong>
+            <span>+28g P · 165 kcal</span>
+          </button>
+          <button class="hand-btn" onclick="addPortion('Mano Carbs', 145, 3, 32, 1)">
+            <strong>🤲 1 Mano Carbs</strong>
+            <span>+32g C · 145 kcal</span>
+          </button>
+          <button class="hand-btn" onclick="addPortion('Puño Vegetales', 35, 2, 6, 0)">
+            <strong>✊ 1 Puño Vegetales</strong>
+            <span>+6g C · 35 kcal</span>
+          </button>
+          <button class="hand-btn" onclick="addPortion('Pulgar Grasas', 110, 0, 1, 12)">
+            <strong>👍 1 Pulgar Grasas</strong>
+            <span>+12g G · 110 kcal</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:13px;font-weight:800;">⚡ Comidas Rápidas (2 Toques)</span>
+          <button class="btn-3d" onclick="toggleNewMealForm()">+ Nueva</button>
+        </div>
+        <div id="new-meal-form" style="display:none;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <input type="text" id="m-name" placeholder="Nombre (ej. Arroz con Pollo y Palta)" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <input type="number" id="m-kcal" placeholder="Kcal (ej. 620)" />
+            <input type="number" id="m-prot" placeholder="Proteína g (ej. 52)" />
+          </div>
+          <button class="log-btn" onclick="saveCustomMeal()">Guardar Comida Rápida</button>
+        </div>
+        <div id="quick-meals-list"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: PROGRESO & RESPALDO LOCAL -->
+    <section id="view-data" class="view">
+      <div class="card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:8px;">⚖️ Registro Peso Corporal (Meta: 70 kg · 10-12% GC)</div>
+        <div style="display:flex;gap:8px;">
+          <input type="number" step="0.1" id="bw-input" placeholder="Peso actual kg (ej. 70.2)" style="margin-bottom:0;" />
+          <button class="log-btn" style="width:auto;padding:0 16px;" onclick="logBodyWeight()">Guardar</button>
+        </div>
+        <div id="bw-history" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:8px;">🏆 Récords Personales Históricos (1RM Epley)</div>
+        <div id="pr-table" style="font-size:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:4px;">🔒 Privacidad & Respaldo Local (.JSON)</div>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:10px;">
+          100 % almacenado en IndexedDB/LocalStorage de tu dispositivo. Sin cuentas ni servidores.
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="log-btn" style="background:var(--surface-2);border:1px solid var(--border);" onclick="exportJSON()">⬇️ Exportar .JSON</button>
+          <button class="log-btn" style="background:var(--surface-2);border:1px solid var(--border);" onclick="document.getElementById('import-file').click()">⬆️ Importar .JSON</button>
+        </div>
+        <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+      </div>
+    </section>
+  </main>
+
+  <!-- TEMPORIZADOR HÁPTICO DE DESCANSO -->
+  <div id="rest-bar">
+    <div>
+      <div style="font-size:10px;color:var(--muted);font-weight:700;">DESCANSO</div>
+      <div class="timer-display" id="timer-val">01:30</div>
+    </div>
+    <div class="timer-presets">
+      <button class="t-btn" onclick="startTimer(60)">60s</button>
+      <button class="t-btn" onclick="startTimer(90)">90s</button>
+      <button class="t-btn" onclick="startTimer(150)">2:30</button>
+      <button class="t-btn" onclick="stopTimer()" style="color:var(--agonist);">⏹</button>
+    </div>
+  </div>
+
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('train', this)"><span>🏋️</span>Rutina</button>
+    <button class="nav-btn" onclick="switchTab('3d', this)"><span>🧬</span>3D Bio</button>
+    <button class="nav-btn" onclick="switchTab('nutri', this)"><span>🥩</span>Nutrición</button>
+    <button class="nav-btn" onclick="switchTab('data', this)"><span>📊</span>PR/Backup</button>
+  </nav>
+</div>
+
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+/* ==========================================================================
+   1. BASE DE DATOS DE PERIODIZACIÓN HÍBRIDA (5+1 DÍAS · GIMNASIO / CASA)
+   ========================================================================== */
+const MUSCLE_NAMES = {
+  chest: 'Pectoral Mayor', front_delt: 'Deltoides Anterior', side_delt: 'Deltoides Lateral',
+  rear_delt: 'Deltoides Posterior', traps: 'Trapecio', lats: 'Dorsal Ancho',
+  rhomboids: 'Romboides', erectors: 'Erectores Espinales', biceps: 'Bíceps Braquial',
+  triceps: 'Tríceps Braquial', forearms: 'Antebrazos', abs: 'Recto Abdominal',
+  obliques: 'Oblicuos', glutes: 'Glúteo Mayor', quads: 'Cuádriceps',
+  hamstrings: 'Isquiotibiales', calves: 'Gemelos'
+};
+
+const PROGRAM = [
+  {
+    day: 'Día 1 · Push A',
+    focus: 'Pectoral, Deltoide Ant/Lat & Tríceps',
+    gym: [
+      { id: 'bench_bar', name: 'Press Banca Plano con Barra', sets: 4, minR: 5, maxR: 7, rir: 2, defW: 70, motion: 'bench_press', equip: 'barbell', ago: ['chest', 'front_delt'], syn: ['triceps'], cue: 'Retracción escapular, trayectoria ligeramente diagonal al esternón.' },
+      { id: 'incline_db', name: 'Press Inclinado Mancuernas 30°', sets: 3, minR: 8, maxR: 10, rir: 1, defW: 24, motion: 'incline_press', equip: 'dumbbells', ago: ['chest', 'front_delt'], syn: ['triceps'], cue: 'Enfoque clavicular, estiramiento profundo sin perder arco torácico.' },
+      { id: 'ohp_db', name: 'Press Militar Sentado Mancuernas', sets: 3, minR: 8, maxR: 10, rir: 2, defW: 18, motion: 'overhead_press', equip: 'dumbbells', ago: ['front_delt', 'side_delt'], syn: ['triceps', 'traps'], cue: 'Codos ligeramente adelantados en plano escapular, abdomen firme.' },
+      { id: 'lat_raise_gym', name: 'Elevaciones Laterales Mancuernas', sets: 4, minR: 12, maxR: 15, rir: 1, defW: 10, motion: 'lateral_raise', equip: 'dumbbells', ago: ['side_delt'], syn: ['traps'], cue: 'Lidera con los codos hasta la horizontal, evita balanceo lumbar.' },
+      { id: 'tricep_pushdown', name: 'Extensión de Tríceps en Polea', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 25, motion: 'tricep_ext', equip: 'dumbbells', ago: ['triceps'], syn: ['front_delt'], cue: 'Húmero fijo pegado al torso, extensión completa del codo.' }
+    ],
+    home: [
+      { id: 'pushup_weighted', name: 'Flexiones con Déficit y Mochila', sets: 4, minR: 8, maxR: 12, rir: 1, defW: 15, motion: 'pushup', equip: 'none', ago: ['chest', 'front_delt'], syn: ['triceps', 'abs'], cue: 'Cuerpo en bloque rígido, baja el pecho por debajo del nivel de las manos.' },
+      { id: 'pushup_decline', name: 'Flexiones Declinadas Pies Elevados', sets: 3, minR: 10, maxR: 14, rir: 1, defW: 0, motion: 'pushup', equip: 'none', ago: ['chest', 'front_delt'], syn: ['triceps', 'abs'], cue: 'Enfatiza haz clavicular del pectoral y deltoide anterior.' },
+      { id: 'pike_pushup', name: 'Pike Push-Ups (Press Vertical)', sets: 3, minR: 8, maxR: 12, rir: 2, defW: 0, motion: 'overhead_press', equip: 'none', ago: ['front_delt', 'side_delt'], syn: ['triceps', 'traps'], cue: 'Cadera alta en V invertida, lleva la coronilla hacia adelante.' },
+      { id: 'lat_raise_home', name: 'Elevaciones Laterales Mancuernas', sets: 4, minR: 15, maxR: 20, rir: 1, defW: 8, motion: 'lateral_raise', equip: 'dumbbells', ago: ['side_delt'], syn: ['traps'], cue: 'Subida explosiva y descenso excéntrico de 3 segundos.' },
+      { id: 'oh_tricep_home', name: 'Extensión Tríceps Trasnuca Mancuerna', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 12, motion: 'tricep_ext', equip: 'dumbbells', ago: ['triceps'], syn: ['abs'], cue: 'Estiramiento máximo de la cabeza larga del tríceps.' }
+    ]
+  },
+  {
+    day: 'Día 2 · Pull A',
+    focus: 'Amplitud Dorsal V-Taper, Espalda Alta & Bíceps',
+    gym: [
+      { id: 'pullup_weighted', name: 'Dominadas Pronas Lastradas', sets: 4, minR: 6, maxR: 8, rir: 2, defW: 10, motion: 'pullup', equip: 'pullup_bar', ago: ['lats', 'rhomboids'], syn: ['biceps', 'rear_delt', 'forearms'], cue: 'Inicia deprimiendo escápulas, lleva el pecho hacia la barra.' },
+      { id: 'barbell_row', name: 'Remo Inclinado con Barra', sets: 4, minR: 6, maxR: 8, rir: 2, defW: 65, motion: 'bent_row', equip: 'barbell', ago: ['lats', 'rhomboids', 'traps'], syn: ['biceps', 'rear_delt', 'erectors'], cue: 'Torso a 45°, columna neutra, tracciona hacia el ombligo.' },
+      { id: 'lat_pulldown', name: 'Jalón al Pecho Agarre Neutro', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 55, motion: 'pullup', equip: 'pullup_bar', ago: ['lats'], syn: ['biceps', 'rhomboids'], cue: 'Codos apuntando hacia las caderas en el punto bajo.' },
+      { id: 'face_pull', name: 'Face Pulls / Deltoide Posterior', sets: 3, minR: 15, maxR: 18, rir: 1, defW: 15, motion: 'rear_fly', equip: 'dumbbells', ago: ['rear_delt', 'traps'], syn: ['rhomboids'], cue: 'Rotación externa humeral al final del recorrido.' },
+      { id: 'barbell_curl', name: 'Curl de Bíceps con Barra', sets: 3, minR: 8, maxR: 10, rir: 1, defW: 30, motion: 'bicep_curl', equip: 'barbell', ago: ['biceps'], syn: ['forearms'], cue: 'Codos estables a los costados, supinación completa.' }
+    ],
+    home: [
+      { id: 'pullup_home', name: 'Dominadas Pronas en Barra', sets: 4, minR: 6, maxR: 10, rir: 1, defW: 0, motion: 'pullup', equip: 'pullup_bar', ago: ['lats', 'rhomboids'], syn: ['biceps', 'rear_delt', 'forearms'], cue: 'Rango completo desde extensión total hasta barbilla sobre barra.' },
+      { id: 'db_row_home', name: 'Remo Inclinado con Mancuernas', sets: 4, minR: 10, maxR: 12, rir: 1, defW: 20, motion: 'bent_row', equip: 'dumbbells', ago: ['lats', 'rhomboids', 'traps'], syn: ['biceps', 'erectors'], cue: 'Pausa isométrica de 1s en máxima contracción dorsal.' },
+      { id: 'backpack_row', name: 'Remo Pesado con Mochila Lastrada', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 25, motion: 'bent_row', equip: 'barbell', ago: ['lats', 'traps'], syn: ['biceps', 'erectors'], cue: 'Tira con los codos pegados al dorsal ancho.' },
+      { id: 'rear_fly_home', name: 'Pájaros Inclinado con Mancuernas', sets: 3, minR: 15, maxR: 20, rir: 1, defW: 8, motion: 'rear_fly', equip: 'dumbbells', ago: ['rear_delt'], syn: ['traps', 'rhomboids'], cue: 'Torso paralelo al suelo, eleva sin encoger trapecios.' },
+      { id: 'db_curl_home', name: 'Curl Alterno Supino Mancuernas', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 14, motion: 'bicep_curl', equip: 'dumbbells', ago: ['biceps'], syn: ['forearms'], cue: 'Gira el meñique hacia arriba al flexionar el codo.' }
+    ]
+  },
+  {
+    day: 'Día 3 · Legs A',
+    focus: 'Fuerza Cuádriceps, Isquios & Core',
+    gym: [
+      { id: 'back_squat', name: 'Sentadilla Trasera con Barra', sets: 4, minR: 5, maxR: 7, rir: 2, defW: 90, motion: 'squat', equip: 'barbell', ago: ['quads', 'glutes'], syn: ['hamstrings', 'erectors', 'abs'], cue: 'Rodillas siguen la línea de la punta del pie, rompe el paralelo.' },
+      { id: 'rdl_bar', name: 'Peso Muerto Rumano con Barra', sets: 3, minR: 8, maxR: 10, rir: 2, defW: 80, motion: 'rdl', equip: 'barbell', ago: ['hamstrings', 'glutes'], syn: ['erectors', 'forearms'], cue: 'Bisagra pura de cadera hacia atrás, barra rozando muslos.' },
+      { id: 'leg_press', name: 'Prensa / Sentadilla Frontal', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 120, motion: 'squat', equip: 'barbell', ago: ['quads'], syn: ['glutes'], cue: 'Flexión profunda de rodilla manteniendo pelvis neutra.' },
+      { id: 'calf_raise_gym', name: 'Elevación de Talones de Pie', sets: 4, minR: 12, maxR: 15, rir: 1, defW: 50, motion: 'calf_raise', equip: 'dumbbells', ago: ['calves'], syn: [], cue: 'Pausa de 2s en estiramiento inferior para eliminar rebote aquíleo.' },
+      { id: 'abs_crunch_gym', name: 'Crunch Abdominal Lastrado', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 15, motion: 'crunch', equip: 'none', ago: ['abs'], syn: ['obliques'], cue: 'Flexión torácica acercando costillas a la pelvis.' }
+    ],
+    home: [
+      { id: 'bulgarian_home', name: 'Sentadilla Búlgara Mancuernas', sets: 4, minR: 8, maxR: 10, rir: 1, defW: 16, motion: 'lunge', equip: 'dumbbells', ago: ['quads', 'glutes'], syn: ['hamstrings', 'abs'], cue: 'Desciende verticalmente manteniendo estabilidad pélvica.' },
+      { id: 'rdl_db_home', name: 'Peso Muerto Rumano Mancuernas', sets: 4, minR: 10, maxR: 12, rir: 1, defW: 20, motion: 'rdl', equip: 'dumbbells', ago: ['hamstrings', 'glutes'], syn: ['erectors'], cue: 'Detén el descenso cuando la cadera deje de retroceder.' },
+      { id: 'goblet_squat', name: 'Sentadilla Goblet Profunda', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 22, motion: 'squat', equip: 'dumbbells', ago: ['quads', 'glutes'], syn: ['abs'], cue: 'Torso erguido, codos por dentro de las rodillas abajo.' },
+      { id: 'calf_home', name: 'Elevación de Talones Mancuernas', sets: 4, minR: 15, maxR: 20, rir: 1, defW: 16, motion: 'calf_raise', equip: 'dumbbells', ago: ['calves'], syn: [], cue: 'Máxima flexión plantar en cada repetición.' },
+      { id: 'abs_home', name: 'Crunch Abdominal Controlado', sets: 3, minR: 15, maxR: 20, rir: 1, defW: 0, motion: 'crunch', equip: 'none', ago: ['abs'], syn: ['obliques'], cue: 'Exhala todo el aire al contraer el recto abdominal.' }
+    ]
+  },
+  {
+    day: 'Día 4 · Upper B',
+    focus: 'Hipertrofia Torso V & Brazos',
+    gym: [
+      { id: 'incline_bar', name: 'Press Inclinado con Barra', sets: 4, minR: 8, maxR: 10, rir: 1, defW: 60, motion: 'incline_press', equip: 'barbell', ago: ['chest', 'front_delt'], syn: ['triceps'], cue: 'Desciende hacia la parte alta del pecho con antebrazos verticales.' },
+      { id: 'seated_row', name: 'Remo Horizontal Concentrado', sets: 4, minR: 10, maxR: 12, rir: 1, defW: 55, motion: 'bent_row', equip: 'dumbbells', ago: ['lats', 'rhomboids'], syn: ['biceps', 'rear_delt'], cue: 'Junta escápulas sin hiperextender la zona lumbar.' },
+      { id: 'lat_raise_4b', name: 'Elevaciones Laterales 3D', sets: 4, minR: 12, maxR: 15, rir: 1, defW: 10, motion: 'lateral_raise', equip: 'dumbbells', ago: ['side_delt'], syn: ['traps'], cue: 'Tensión constante evitando descansar abajo.' },
+      { id: 'skullcrusher', name: 'Press Francés / Extensión Tríceps', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 25, motion: 'tricep_ext', equip: 'barbell', ago: ['triceps'], syn: [], cue: 'Codos apuntando al techo, baja controlado.' },
+      { id: 'hammer_curl', name: 'Curl Martillo con Mancuernas', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 14, motion: 'bicep_curl', equip: 'dumbbells', ago: ['biceps', 'forearms'], syn: [], cue: 'Agarre neutro para braquial anterior y braquiorradial.' }
+    ],
+    home: [
+      { id: 'floor_press', name: 'Floor Press con Mancuernas', sets: 4, minR: 10, maxR: 12, rir: 1, defW: 20, motion: 'bench_press', equip: 'dumbbells', ago: ['chest', 'triceps'], syn: ['front_delt'], cue: 'Pausa suave de tríceps en el suelo y empuje explosivo.' },
+      { id: 'row_iso_home', name: 'Remo Mancuernas Agarre Neutro', sets: 4, minR: 10, maxR: 12, rir: 1, defW: 18, motion: 'bent_row', equip: 'dumbbells', ago: ['lats', 'rhomboids'], syn: ['biceps'], cue: 'Lleva las mancuernas hacia la cresta ilíaca.' },
+      { id: 'lat_raise_home_b', name: 'Elevaciones Laterales Mancuernas', sets: 4, minR: 15, maxR: 18, rir: 1, defW: 8, motion: 'lateral_raise', equip: 'dumbbells', ago: ['side_delt'], syn: ['traps'], cue: 'Control total en la fase negativa.' },
+      { id: 'tricep_home_b', name: 'Extensión Tríceps Mancuernas', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 10, motion: 'tricep_ext', equip: 'dumbbells', ago: ['triceps'], syn: [], cue: 'Mantén los codos cerrados durante toda la serie.' },
+      { id: 'hammer_home', name: 'Curl Martillo Mancuernas', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 12, motion: 'bicep_curl', equip: 'dumbbells', ago: ['biceps', 'forearms'], syn: [], cue: 'Sin balanceo de hombros.' }
+    ]
+  },
+  {
+    day: 'Día 5 · Lower B',
+    focus: 'Cadena Posterior, Glúteo & Oblicuos',
+    gym: [
+      { id: 'deadlift_gym', name: 'Peso Muerto Convencional', sets: 3, minR: 5, maxR: 6, rir: 2, defW: 105, motion: 'rdl', equip: 'barbell', ago: ['hamstrings', 'glutes', 'erectors'], syn: ['quads', 'traps', 'forearms'], cue: 'Empuja el suelo con los pies, bloquea cadera con glúteos.' },
+      { id: 'walking_lunge', name: 'Zancadas con Mancuernas', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 18, motion: 'lunge', equip: 'dumbbells', ago: ['quads', 'glutes'], syn: ['hamstrings', 'abs'], cue: 'Zancada media-larga para reclutar glúteo mayor y cuádriceps.' },
+      { id: 'leg_curl_rdl', name: 'Peso Muerto Piernas Rígidas', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 60, motion: 'rdl', equip: 'barbell', ago: ['hamstrings'], syn: ['glutes', 'erectors'], cue: 'Máxima tensión isquiotibial en estiramiento.' },
+      { id: 'calf_5b', name: 'Gemelos con Barra / Mancuernas', sets: 4, minR: 15, maxR: 20, rir: 1, defW: 40, motion: 'calf_raise', equip: 'barbell', ago: ['calves'], syn: [], cue: 'Recorrido completo arriba y abajo.' },
+      { id: 'oblique_crunch', name: 'Elevación / Crunch Oblicuos', sets: 3, minR: 15, maxR: 20, rir: 1, defW: 10, motion: 'crunch', equip: 'none', ago: ['obliques', 'abs'], syn: [], cue: 'Enfoca la contracción lateral del abdomen.' }
+    ],
+    home: [
+      { id: 'sumo_home', name: 'Peso Muerto Sumo Mochila + Manc.', sets: 4, minR: 10, maxR: 12, rir: 1, defW: 28, motion: 'squat', equip: 'dumbbells', ago: ['glutes', 'quads', 'hamstrings'], syn: ['erectors'], cue: 'Puntas a 45°, abre rodillas y empuja con talones.' },
+      { id: 'rev_lunge_home', name: 'Zancadas Inversas Mancuernas', sets: 3, minR: 12, maxR: 14, rir: 1, defW: 16, motion: 'lunge', equip: 'dumbbells', ago: ['quads', 'glutes'], syn: ['hamstrings'], cue: 'Menor estrés patelar y máximo estímulo en glúteo.' },
+      { id: 'rdl_single_home', name: 'Peso Muerto Rumano Pesado Casa', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 22, motion: 'rdl', equip: 'dumbbells', ago: ['hamstrings', 'glutes'], syn: ['erectors'], cue: 'Espalda plana y mirada neutra al suelo.' },
+      { id: 'calf_5b_home', name: 'Gemelos en Escalón Mancuernas', sets: 4, minR: 18, maxR: 22, rir: 1, defW: 14, motion: 'calf_raise', equip: 'dumbbells', ago: ['calves'], syn: [], cue: 'Control total en la bajada.' },
+      { id: 'oblique_home', name: 'Crunch Bicicleta / Oblicuos', sets: 3, minR: 20, maxR: 24, rir: 1, defW: 0, motion: 'crunch', equip: 'none', ago: ['obliques', 'abs'], syn: [], cue: 'Rotación torácica deliberada sin tirar del cuello.' }
+    ]
+  },
+  {
+    day: 'Día 6 · Opcional',
+    focus: 'Acondicionamiento Metabólico, Deltoides & Core',
+    gym: [
+      { id: 'thruster_gym', name: 'Thrusters Metabólicos con Barra', sets: 4, minR: 10, maxR: 12, rir: 2, defW: 35, motion: 'thruster', equip: 'barbell', ago: ['quads', 'front_delt', 'glutes'], syn: ['triceps', 'abs'], cue: 'Transición fluida de sentadilla frontal a empuje vertical.' },
+      { id: 'superset_delts_g', name: 'Elevaciones Laterales Alta Densidad', sets: 4, minR: 15, maxR: 20, rir: 1, defW: 9, motion: 'lateral_raise', equip: 'dumbbells', ago: ['side_delt'], syn: ['rear_delt', 'traps'], cue: 'Descansos cortos de 45s para congestión metabólica.' },
+      { id: 'rear_delt_g', name: 'Pájaros Posteriores Mancuernas', sets: 3, minR: 15, maxR: 20, rir: 1, defW: 9, motion: 'rear_fly', equip: 'dumbbells', ago: ['rear_delt'], syn: ['rhomboids'], cue: 'Completa la estética 3D del hombro.' },
+      { id: 'core_6_g', name: 'Crunch Concentrado Recto Abdominal', sets: 4, minR: 15, maxR: 20, rir: 1, defW: 10, motion: 'crunch', equip: 'none', ago: ['abs', 'obliques'], syn: [], cue: 'Pausa isométrica de 2s arriba.' }
+    ],
+    home: [
+      { id: 'thruster_home', name: 'Thrusters con Mancuernas (HIIT)', sets: 4, minR: 12, maxR: 15, rir: 1, defW: 12, motion: 'thruster', equip: 'dumbbells', ago: ['quads', 'front_delt', 'glutes'], syn: ['triceps', 'abs'], cue: 'Potencia cardiovascular y resistencia muscular global.' },
+      { id: 'lat_6_home', name: 'Elevaciones Laterales Bombeo', sets: 4, minR: 15, maxR: 20, rir: 1, defW: 7, motion: 'lateral_raise', equip: 'dumbbells', ago: ['side_delt'], syn: ['traps'], cue: '45 segundos de descanso entre series.' },
+      { id: 'rear_6_home', name: 'Pájaros Posteriores en Casa', sets: 3, minR: 15, maxR: 20, rir: 1, defW: 7, motion: 'rear_fly', equip: 'dumbbells', ago: ['rear_delt'], syn: ['rhomboids'], cue: 'Mantén el cuello relajado.' },
+      { id: 'core_6_home', name: 'Crunch Abdominal + Oblicuos', sets: 4, minR: 18, maxR: 22, rir: 1, defW: 0, motion: 'crunch', equip: 'none', ago: ['abs', 'obliques'], syn: [], cue: 'Tensión abdominal continua.' }
+    ]
+  }
+];
+
+const DEFAULT_MEALS = [
+  { name: 'Pechuga Pollo + Arroz + Palta (2P/2C/1G)', kcal: 640, prot: 59, carbs: 65, fat: 16 },
+  { name: 'Batido Whey + Avena + Plátano', kcal: 430, prot: 34, carbs: 56, fat: 6 },
+  { name: '4 Huevos Revueltos + 2 Tostadas', kcal: 460, prot: 28, carbs: 34, fat: 22 },
+  { name: 'Atún (2 latas) + Papa Cocida + Aceite Oliva', kcal: 510, prot: 46, carbs: 45, fat: 14 },
+  { name: 'Yogur Griego Alto en Proteína + Nueces', kcal: 310, prot: 24, carbs: 14, fat: 16 }
+];
+
+/* ==========================================================================
+   2. ESTADO GLOBAL & PERSISTENCIA LOCAL (IndexedDB + LocalStorage Fallback)
+   ========================================================================== */
+const TODAY_KEY = new Date().toISOString().slice(0, 10);
+let state = {
+  env: 'gym',
+  dayIdx: 0,
+  dayType: 'train',
+  prs: {},
+  logs: {},
+  steppers: {},
+  nutrition: {},
+  customMeals: [...DEFAULT_MEALS],
+  bodyWeights: [{ date: TODAY_KEY, kg: 70.0 }]
+};
+
+const DB_NAME = 'Kinetix3D_DB';
+function saveState() {
+  try { localStorage.setItem('kinetix3d_fallback', JSON.stringify(state)); } catch (e) {}
+  if (!window.indexedDB) return;
+  const req = indexedDB.open(DB_NAME, 1);
+  req.onupgradeneeded = (e) => e.target.result.createObjectStore('kv');
+  req.onsuccess = (e) => {
+    const db = e.target.result;
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(state, 'appState');
+  };
+}
+
+function loadState(callback) {
+  const fromLS = () => {
+    try {
+      const raw = localStorage.getItem('kinetix3d_fallback');
+      if (raw) state = Object.assign(state, JSON.parse(raw));
+    } catch (e) {}
+    callback();
+  };
+  if (!window.indexedDB) return fromLS();
+  const req = indexedDB.open(DB_NAME, 1);
+  req.onupgradeneeded = (e) => e.target.result.createObjectStore('kv');
+  req.onsuccess = (e) => {
+    const db = e.target.result;
+    const tx = db.transaction('kv', 'readonly');
+    const getReq = tx.objectStore('kv').get('appState');
+    getReq.onsuccess = () => {
+      if (getReq.result) state = Object.assign(state, getReq.result);
+      else fromLS();
+      callback();
+    };
+    getReq.onerror = fromLS;
+  };
+  req.onerror = fromLS;
+}
+
+function showToast(msg, color = '#32D74B') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+}
+
+/* ==========================================================================
+   3. MOTOR DE ENTRENAMIENTO, PR (EPLEY) Y SOBRECARGA PROGRESIVA
+   ========================================================================== */
+function calcEpley1RM(w, r) {
+  if (w <= 0) return r;
+  return r === 1 ? w : Math.round(w * (1 + r / 30) * 10) / 10;
+}
+
+function getAllExercises() {
+  const map = new Map();
+  PROGRAM.forEach((d) => {
+    [...d.gym, ...d.home].forEach((ex) => map.set(ex.id, ex));
+  });
+  return Array.from(map.values());
+}
+
+function setEnv(env) {
+  state.env = env;
+  document.getElementById('btn-gym').classList.toggle('active', env === 'gym');
+  document.getElementById('btn-home').classList.toggle('active', env === 'home');
+  saveState();
+  renderWorkout();
+}
+
+function selectDay(idx) {
+  state.dayIdx = idx;
+  saveState();
+  renderDayStrip();
+  renderWorkout();
+}
+
+function renderDayStrip() {
+  const strip = document.getElementById('day-strip');
+  strip.innerHTML = PROGRAM.map((d, i) => `
+    <button class="day-pill ${i === state.dayIdx ? 'active' : ''}" onclick="selectDay(${i})">
+      ${d.day}
+    </button>
+  `).join('');
+}
+
+function stepVal(exId, field, delta, defW, defR) {
+  if (!state.steppers[exId]) state.steppers[exId] = { w: defW, r: defR, rir: 2 };
+  const s = state.steppers[exId];
+  if (field === 'w') s.w = Math.max(0, Math.round((s.w + delta) * 10) / 10);
+  if (field === 'r') s.r = Math.max(1, Math.min(50, s.r + delta));
+  if (field === 'rir') s.rir = Math.max(0, Math.min(5, s.rir + delta));
+  saveState();
+  renderWorkout();
+}
+
+function logSet(exId) {
+  const ex = getAllExercises().find((e) => e.id === exId);
+  const s = state.steppers[exId] || { w: ex.defW, r: ex.minR, rir: ex.rir };
+  const e1rm = calcEpley1RM(s.w, s.r);
+
+  if (!state.logs[TODAY_KEY]) state.logs[TODAY_KEY] = {};
+  if (!state.logs[TODAY_KEY][exId]) state.logs[TODAY_KEY][exId] = [];
+  state.logs[TODAY_KEY][exId].push({ w: s.w, r: s.r, rir: s.rir, e1rm });
+
+  const prevPR = state.prs[exId];
+  let isNewPR = false;
+  if (!prevPR || e1rm > prevPR.best1RM || s.w > prevPR.maxWeight) {
+    state.prs[exId] = {
+      name: ex.name,
+      maxWeight: Math.max(s.w, prevPR ? prevPR.maxWeight : 0),
+      best1RM: Math.max(e1rm, prevPR ? prevPR.best1RM : 0),
+      bestReps: s.r
+    };
+    isNewPR = true;
+  }
+
+  saveState();
+  renderWorkout();
+  renderDataTab();
+  startTimer(ex.minR <= 7 ? 150 : 90);
+
+  if (isNewPR) {
+    if (navigator.vibrate) navigator.vibrate([50, 40, 100]);
+    showToast(`🏆 NUEVO RÉCORD en ${ex.name}: ${s.w}kg × ${s.r} (1RM: ${e1rm}kg)`, '#FF9F0A');
+  } else {
+    showToast(`✓ Serie registrada (${s.w}kg × ${s.r} · RIR ${s.rir})`);
+  }
+}
+
+function getProgressiveSuggestion(ex, todaySets, pr) {
+  const last = todaySets && todaySets.length ? todaySets[todaySets.length - 1] : null;
+  if (!last && !pr) return `Meta inicial: ${ex.sets}×${ex.minR}-${ex.maxR} reps (RIR ${ex.rir}).`;
+  if (last) {
+    if (last.r >= ex.maxR && last.rir >= 2) {
+      return `Sobrecarga: Sube a ${last.w + 2.5} kg en la próxima sesión.`;
+    }
+    if (last.r < ex.maxR) {
+      return `Sobrecarga: Mantén ${last.w} kg y busca ${last.r + 1} reps.`;
+    }
+    return `Consolidación: Mantén ${last.w} kg × ${last.r} reps reduciendo RIR.`;
+  }
+  return `Récord histórico: ${pr.maxWeight} kg (1RM est. ${pr.best1RM} kg).`;
+}
+
+function renderWorkout() {
+  const dayData = PROGRAM[state.dayIdx];
+  const list = dayData[state.env];
+  const container = document.getElementById('workout-list');
+
+  container.innerHTML = `
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+      Enfoque: <strong style="color:var(--text);">${dayData.focus}</strong>
+    </div>
+  ` + list.map((ex) => {
+    const st = state.steppers[ex.id] || { w: ex.defW, r: ex.minR, rir: ex.rir };
+    const pr = state.prs[ex.id];
+    const todaySets = (state.logs[TODAY_KEY] && state.logs[TODAY_KEY][ex.id]) || [];
+    const tip = getProgressiveSuggestion(ex, todaySets, pr);
+
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="ex-title">${ex.name}</div>
+            <div class="ex-meta">${ex.sets} series × ${ex.minR}-${ex.maxR} reps · RIR ${ex.rir}</div>
+          </div>
+          <button class="btn-3d" onclick="openExerciseIn3D('${ex.id}')">🧬 Ver 3D</button>
+        </div>
+        <div class="tag-row">
+          ${ex.ago.map((m) => `<span class="tag ago">${MUSCLE_NAMES[m]}</span>`).join('')}
+          ${ex.syn.map((m) => `<span class="tag syn">${MUSCLE_NAMES[m]}</span>`).join('')}
+        </div>
+        <div class="pr-box">
+          <div class="pr-summary">
+            <span>PR Peso: <strong>${pr ? pr.maxWeight + ' kg' : '—'}</strong></span>
+            <span>1RM Est.: <strong>${pr ? pr.best1RM + ' kg' : '—'}</strong></span>
+          </div>
+          <div class="overload-tip">📈 ${tip}</div>
+          <div class="stepper-grid">
+            <div class="stepper">
+              <label>PESO (KG)</label>
+              <div class="stepper-ctrl">
+                <button onclick="stepVal('${ex.id}','w',-2.5,${ex.defW},${ex.minR})">-</button>
+                <span>${st.w}</span>
+                <button onclick="stepVal('${ex.id}','w',2.5,${ex.defW},${ex.minR})">+</button>
+              </div>
+            </div>
+            <div class="stepper">
+              <label>REPS</label>
+              <div class="stepper-ctrl">
+                <button onclick="stepVal('${ex.id}','r',-1,${ex.defW},${ex.minR})">-</button>
+                <span>${st.r}</span>
+                <button onclick="stepVal('${ex.id}','r',1,${ex.defW},${ex.minR})">+</button>
+              </div>
+            </div>
+            <div class="stepper">
+              <label>RIR</label>
+              <div class="stepper-ctrl">
+                <button onclick="stepVal('${ex.id}','rir',-1,${ex.defW},${ex.minR})">-</button>
+                <span>${st.rir}</span>
+                <button onclick="stepVal('${ex.id}','rir',1,${ex.defW},${ex.minR})">+</button>
+              </div>
+            </div>
+          </div>
+          <button class="log-btn" onclick="logSet('${ex.id}')">+ Registrar Serie (${todaySets.length}/${ex.sets})</button>
+          ${todaySets.length ? `
+            <div class="set-chips">
+              ${todaySets.map((s, idx) => `<span class="set-chip">S${idx + 1}: ${s.w}kg×${s.r} (RIR ${s.rir})</span>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ==========================================================================
+   4. NUTRICIÓN ÁGIL "CERO BÁSCULA" (2600 / 2300 KCAL · 150G PROTEÍNA)
+   ========================================================================== */
+function getTodayNutri() {
+  if (!state.nutrition[TODAY_KEY]) state.nutrition[TODAY_KEY] = { kcal: 0, prot: 0, carbs: 0, fat: 0 };
+  return state.nutrition[TODAY_KEY];
+}
+
+function setDayType(type) {
+  state.dayType = type;
+  document.getElementById('btn-day-train').classList.toggle('active', type === 'train');
+  document.getElementById('btn-day-rest').classList.toggle('active', type === 'rest');
+  saveState();
+  renderNutrition();
+}
+
+function addPortion(label, kcal, prot, carbs, fat) {
+  const n = getTodayNutri();
+  n.kcal += kcal; n.prot += prot; n.carbs += carbs; n.fat += fat;
+  saveState();
+  renderNutrition();
+  if (navigator.vibrate) navigator.vibrate(25);
+  showToast(`+${kcal} kcal · +${prot}g proteína (${label})`);
+}
+
+function resetTodayNutrition() {
+  state.nutrition[TODAY_KEY] = { kcal: 0, prot: 0, carbs: 0, fat: 0 };
+  saveState();
+  renderNutrition();
+}
+
+function toggleNewMealForm() {
+  const f = document.getElementById('new-meal-form');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+function saveCustomMeal() {
+  const name = document.getElementById('m-name').value.trim();
+  const kcal = parseInt(document.getElementById('m-kcal').value, 10);
+  const prot = parseInt(document.getElementById('m-prot').value, 10);
+  if (!name || isNaN(kcal) || isNaN(prot)) return showToast('Completa nombre, kcal y proteína', '#FF3B30');
+  const carbs = Math.max(0, Math.round((kcal - prot * 4) * 0.65 / 4));
+  const fat = Math.max(0, Math.round((kcal - prot * 4 - carbs * 4) / 9));
+  state.customMeals.unshift({ name, kcal, prot, carbs, fat });
+  document.getElementById('m-name').value = '';
+  document.getElementById('m-kcal').value = '';
+  document.getElementById('m-prot').value = '';
+  toggleNewMealForm();
+  saveState();
+  renderNutrition();
+}
+
+function renderNutrition() {
+  const targetKcal = state.dayType === 'train' ? 2600 : 2300;
+  const targetProt = 150;
+  const n = getTodayNutri();
+
+  document.getElementById('kcal-text').textContent = `${n.kcal} / ${targetKcal} kcal`;
+  document.getElementById('prot-text').textContent = `${n.prot} / ${targetProt} g`;
+  document.getElementById('kcal-bar').style.width = `${Math.min(100, (n.kcal / targetKcal) * 100)}%`;
+  document.getElementById('prot-bar').style.width = `${Math.min(100, (n.prot / targetProt) * 100)}%`;
+  document.getElementById('macros-sub').textContent = `Carbs: ${n.carbs}g · Grasas: ${n.fat}g · Restante: ${Math.max(0, targetProt - n.prot)}g P`;
+
+  document.getElementById('quick-meals-list').innerHTML = state.customMeals.map((m) => `
+    <div class="meal-item">
+      <div>
+        <div style="font-size:12px;font-weight:700;">${m.name}</div>
+        <div style="font-size:11px;color:var(--muted);">${m.kcal} kcal · ${m.prot}g P · ${m.carbs}g C · ${m.fat}g G</div>
+      </div>
+      <button onclick="addPortion('${m.name.replace(/'/g, '')}', ${m.kcal}, ${m.prot}, ${m.carbs}, ${m.fat})">+ Sumar</button>
+    </div>
+  `).join('');
+}
+
+/* ==========================================================================
+   5. PROGRESO CORPORAL, TABLA DE PR Y RESPALDO .JSON
+   ========================================================================== */
+function logBodyWeight() {
+  const val = parseFloat(document.getElementById('bw-input').value);
+  if (isNaN(val) || val < 40 || val > 200) return;
+  state.bodyWeights.unshift({ date: TODAY_KEY, kg: val });
+  document.getElementById('bw-input').value = '';
+  saveState();
+  renderDataTab();
+  showToast(`Peso registrado: ${val} kg`);
+}
+
+function renderDataTab() {
+  document.getElementById('bw-history').innerHTML = state.bodyWeights.slice(0, 5)
+    .map((b) => `${b.date}: <strong>${b.kg} kg</strong>`).join(' · ');
+
+  const prEntries = Object.values(state.prs);
+  document.getElementById('pr-table').innerHTML = prEntries.length
+    ? prEntries.map((p) => `
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);">
+          <span>${p.name}</span>
+          <strong>${p.maxWeight}kg (1RM: ${p.best1RM}kg)</strong>
+        </div>
+      `).join('')
+    : '<span style="color:var(--muted);">Registra tu primera serie para calcular tus 1RM históricos.</span>';
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `kinetix3d-backup-${TODAY_KEY}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed || typeof parsed !== 'object' || !parsed.prs) throw new Error();
+      state = Object.assign(state, parsed);
+      saveState();
+      renderDayStrip(); renderWorkout(); renderNutrition(); renderDataTab();
+      showToast('Respaldo .JSON restaurado correctamente');
+    } catch (err) {
+      showToast('Archivo .JSON inválido', '#FF3B30');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ==========================================================================
+   6. TEMPORIZADOR DE DESCANSO CON VIBRACIÓN HÁPTICA
+   ========================================================================== */
+let timerInterval = null;
+let timerSeconds = 90;
+
+function updateTimerUI() {
+  const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+  const s = String(timerSeconds % 60).padStart(2, '0');
+  document.getElementById('timer-val').textContent = `${m}:${s}`;
+}
+
+function startTimer(sec) {
+  clearInterval(timerInterval);
+  timerSeconds = sec;
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    updateTimerUI();
+    if (timerSeconds <= 0) {
+      clearInterval(timerInterval);
+      if (navigator.vibrate) navigator.vibrate([220, 100, 220, 100, 400]);
+      showToast('⏱️ Descanso completado — ¡Siguiente serie!', '#FF9F0A');
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerSeconds = 0;
+  updateTimerUI();
+}
+
+/* ==========================================================================
+   7. MOTOR ANATÓMICO 3D PROCEDURAL & CINEMÁTICA JERÁRQUICA (THREE.JS)
+   ========================================================================== */
+let scene, camera, renderer, rig, equipment, activeEx3D;
+let isPaused = false, simSpeed = 1.0, simTime = 0, is3DActive = false;
+let camTheta = 0.45, camPhi = 1.28, camRadius = 3.1;
+const muscleMeshes = {};
+
+function createMuscleMat() {
+  return new THREE.MeshStandardMaterial({
+    color: 0x3A4152,
+    roughness: 0.45,
+    metalness: 0.18,
+    emissive: 0x000000,
+    emissiveIntensity: 0
+  });
+}
+
+function addMusclePart(parent, muscleKey, geo, pos, scale, rot = [0, 0, 0]) {
+  const mat = createMuscleMat();
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(...pos);
+  mesh.scale.set(...scale);
+  mesh.rotation.set(...rot);
+  parent.add(mesh);
+  if (muscleKey) {
+    if (!muscleMeshes[muscleKey]) muscleMeshes[muscleKey] = [];
+    muscleMeshes[muscleKey].push(mesh);
+  }
+  return mesh;
+}
+
+function init3DEngine() {
+  const canvas = document.getElementById('gl-canvas');
+  if (!window.THREE) {
+    canvas.parentElement.innerHTML = '<div style="padding:24px;text-align:center;color:#8E94A8;">Conéctate a internet una vez para cachear el motor WebGL 3D offline.</div>';
+    return;
+  }
+
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(42, canvas.clientWidth / canvas.clientHeight, 0.1, 30);
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+
+  scene.add(new THREE.HemisphereLight(0xdde6ff, 0x161822, 0.85));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+  keyLight.position.set(2.5, 4.2, 3.0);
+  scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0x4d7cff, 0.65);
+  rimLight.position.set(-2.5, 2.0, -2.5);
+  scene.add(rimLight);
+
+  const grid = new THREE.GridHelper(4, 16, 0x262938, 0x151722);
+  scene.add(grid);
+
+  buildMaleAthleticRig();
+  buildEquipment();
+  setupTouchOrbit(canvas);
+
+  const sel = document.getElementById('sim-select');
+  const all = getAllExercises();
+  sel.innerHTML = all.map((e) => `<option value="${e.id}">${e.name}</option>`).join('');
+  activeEx3D = all[0];
+  applyMuscleHighlights(activeEx3D);
+
+  window.addEventListener('resize', () => {
+    if (!renderer) return;
+    const w = canvas.parentElement.clientWidth;
+    const h = canvas.parentElement.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  });
+}
+
+function buildMaleAthleticRig() {
+  const sph = new THREE.SphereGeometry(1, 20, 16);
+  const cap = new THREE.CapsuleGeometry(1, 1, 10, 16);
+  const cyl = new THREE.CylinderGeometry(1, 1, 1, 18);
+
+  const root = new THREE.Group();
+  scene.add(root);
+
+  const pelvis = new THREE.Group();
+  pelvis.position.set(0, 0.96, 0);
+  root.add(pelvis);
+
+  addMusclePart(pelvis, null, sph, [0, 0, 0], [0.155, 0.09, 0.11]);
+  addMusclePart(pelvis, 'glutes', sph, [0.075, -0.03, -0.065], [0.085, 0.095, 0.085]);
+  addMusclePart(pelvis, 'glutes', sph, [-0.075, -0.03, -0.065], [0.085, 0.095, 0.085]);
+
+  const abdomen = new THREE.Group();
+  abdomen.position.set(0, 0.08, 0);
+  pelvis.add(abdomen);
+
+  addMusclePart(abdomen, null, cyl, [0, 0.10, 0], [0.132, 0.21, 0.095]);
+  for (let row = 0; row < 3; row++) {
+    const y = 0.03 + row * 0.062;
+    addMusclePart(abdomen, 'abs', sph, [0.034, y, 0.088], [0.031, 0.026, 0.018]);
+    addMusclePart(abdomen, 'abs', sph, [-0.034, y, 0.088], [0.031, 0.026, 0.018]);
+  }
+  addMusclePart(abdomen, 'obliques', cap, [0.118, 0.09, 0.03], [0.036, 0.09, 0.055], [0, 0, -0.12]);
+  addMusclePart(abdomen, 'obliques', cap, [-0.118, 0.09, 0.03], [0.036, 0.09, 0.055], [0, 0, 0.12]);
+  addMusclePart(abdomen, 'erectors', cap, [0.048, 0.11, -0.078], [0.035, 0.12, 0.035]);
+  addMusclePart(abdomen, 'erectors', cap, [-0.048, 0.11, -0.078], [0.035, 0.12, 0.035]);
+
+  const chest = new THREE.Group();
+  chest.position.set(0, 0.21, 0);
+  abdomen.add(chest);
+
+  addMusclePart(chest, null, cyl, [0, 0.13, 0], [0.185, 0.26, 0.115]);
+  addMusclePart(chest, 'chest', sph, [0.086, 0.165, 0.088], [0.088, 0.072, 0.048], [0.1, -0.15, 0]);
+  addMusclePart(chest, 'chest', sph, [-0.086, 0.165, 0.088], [0.088, 0.072, 0.048], [0.1, 0.15, 0]);
+  addMusclePart(chest, 'lats', cap, [0.155, 0.09, -0.035], [0.058, 0.15, 0.068], [0, 0, -0.24]);
+  addMusclePart(chest, 'lats', cap, [-0.155, 0.09, -0.035], [0.058, 0.15, 0.068], [0, 0, 0.24]);
+  addMusclePart(chest, 'rhomboids', sph, [0, 0.16, -0.095], [0.095, 0.08, 0.038]);
+  addMusclePart(chest, 'traps', sph, [0.075, 0.265, -0.025], [0.078, 0.045, 0.065], [0, 0, -0.35]);
+  addMusclePart(chest, 'traps', sph, [-0.075, 0.265, -0.025], [0.078, 0.045, 0.065], [0, 0, 0.35]);
+
+  const neck = new THREE.Group();
+  neck.position.set(0, 0.28, 0.01);
+  chest.add(neck);
+  addMusclePart(neck, 'traps', cyl, [0, 0.045, 0], [0.056, 0.09, 0.058]);
+  addMusclePart(neck, null, sph, [0, 0.165, 0.01], [0.088, 0.112, 0.098]);
+  addMusclePart(neck, null, sph, [0, 0.115, 0.032], [0.066, 0.048, 0.072]);
+
+  function buildArm(side) {
+    const s = side === 'L' ? 1 : -1;
+    const shoulder = new THREE.Group();
+    shoulder.position.set(s * 0.235, 0.22, 0);
+    chest.add(shoulder);
+
+    addMusclePart(shoulder, 'front_delt', sph, [s * 0.01, 0.005, 0.042], [0.054, 0.062, 0.048]);
+    addMusclePart(shoulder, 'side_delt', sph, [s * 0.038, 0.008, 0], [0.056, 0.068, 0.054]);
+    addMusclePart(shoulder, 'rear_delt', sph, [s * 0.01, 0.005, -0.042], [0.052, 0.06, 0.046]);
+
+    addMusclePart(shoulder, 'biceps', cap, [s * 0.012, -0.145, 0.024], [0.044, 0.085, 0.046]);
+    addMusclePart(shoulder, 'triceps', cap, [s * 0.014, -0.145, -0.026], [0.046, 0.09, 0.048]);
+
+    const elbow = new THREE.Group();
+    elbow.position.set(s * 0.012, -0.275, 0);
+    shoulder.add(elbow);
+
+    addMusclePart(elbow, 'forearms', cap, [0, -0.115, 0], [0.041, 0.085, 0.041]);
+    const handGrip = new THREE.Group();
+    handGrip.position.set(0, -0.245, 0);
+    elbow.add(handGrip);
+    addMusclePart(handGrip, 'forearms', sph, [0, 0, 0], [0.032, 0.042, 0.026]);
+
+    return { shoulder, elbow, handGrip };
+  }
+
+  function buildLeg(side) {
+    const s = side === 'L' ? 1 : -1;
+    const hip = new THREE.Group();
+    hip.position.set(s * 0.102, -0.04, 0);
+    pelvis.add(hip);
+
+    addMusclePart(hip, 'quads', cap, [0, -0.20, 0.024], [0.078, 0.145, 0.076]);
+    addMusclePart(hip, 'hamstrings', cap, [0, -0.20, -0.026], [0.072, 0.145, 0.072]);
+
+    const knee = new THREE.Group();
+    knee.position.set(0, -0.41, 0);
+    hip.add(knee);
+
+    addMusclePart(knee, 'calves', cap, [0, -0.16, -0.018], [0.054, 0.11, 0.056]);
+    addMusclePart(knee, null, cyl, [0, -0.22, 0], [0.038, 0.36, 0.042]);
+    const foot = new THREE.Group();
+    foot.position.set(0, -0.42, 0.04);
+    knee.add(foot);
+    addMusclePart(foot, null, sph, [0, -0.02, 0.03], [0.046, 0.028, 0.095]);
+
+    return { hip, knee, foot };
+  }
+
+  rig = {
+    root, pelvis, abdomen, chest,
+    armL: buildArm('L'),
+    armR: buildArm('R'),
+    legL: buildLeg('L'),
+    legR: buildLeg('R')
+  };
+}
+
+function buildEquipment() {
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x9aa3b8, metalness: 0.75, roughness: 0.25 });
+  const plateMat = new THREE.MeshStandardMaterial({ color: 0x1e212d, metalness: 0.3, roughness: 0.5 });
+  const padMat = new THREE.MeshStandardMaterial({ color: 0x1b2234, roughness: 0.55, metalness: 0.15 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x2b3040, roughness: 0.35, metalness: 0.7 });
+
+  function makeDumbbell() {
+    const g = new THREE.Group();
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.16, 12), metalMat);
+    handle.rotation.z = Math.PI / 2;
+    g.add(handle);
+    [-0.075, 0.075].forEach((x) => {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.032, 16), plateMat);
+      p.rotation.z = Math.PI / 2;
+      p.position.x = x;
+      g.add(p);
+    });
+    return g;
+  }
+
+  const dbL = makeDumbbell();
+  const dbR = makeDumbbell();
+  rig.armL.handGrip.add(dbL);
+  rig.armR.handGrip.add(dbR);
+
+  const barbell = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.45, 14), metalMat);
+  shaft.rotation.z = Math.PI / 2;
+  barbell.add(shaft);
+  [-0.56, -0.61, 0.56, 0.61].forEach((x) => {
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.03, 20), plateMat);
+    disc.rotation.z = Math.PI / 2;
+    disc.position.x = x;
+    barbell.add(disc);
+  });
+  scene.add(barbell);
+
+  // Banco articulado con estructura, patas al suelo (y=0), asiento y respaldo inclinable
+  const bench = new THREE.Group();
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 0.96), frameMat);
+  rail.position.set(0, 0.22, -0.22);
+  bench.add(rail);
+
+  [-0.66, 0.24].forEach((zPos) => {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.39, 0.05), frameMat);
+    post.position.set(0, 0.195, zPos);
+    bench.add(post);
+
+    const footBar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.03, 0.06), frameMat);
+    footBar.position.set(0, 0.015, zPos);
+    bench.add(footBar);
+  });
+
+  const seatPad = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.07, 0.36), padMat);
+  seatPad.position.set(0, 0.425, 0.19);
+  bench.add(seatPad);
+
+  const backPivot = new THREE.Group();
+  backPivot.position.set(0, 0.425, 0);
+  const backPad = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.07, 0.82), padMat);
+  backPad.position.set(0, 0, -0.41);
+  backPivot.add(backPad);
+  bench.add(backPivot);
+  scene.add(bench);
+
+  const pullBar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.2, 12), metalMat);
+  pullBar.rotation.z = Math.PI / 2;
+  pullBar.position.set(0, 2.15, 0);
+  scene.add(pullBar);
+
+  equipment = { dbL, dbR, barbell, bench, backPivot, pullBar };
+}
+
+function applyMuscleHighlights(ex) {
+  Object.entries(muscleMeshes).forEach(([key, meshes]) => {
+    const isAgo = ex.ago.includes(key);
+    const isSyn = ex.syn.includes(key);
+    meshes.forEach((m) => {
+      if (isAgo) {
+        m.material.color.setHex(0xff3b30);
+        m.material.emissive.setHex(0xff2a1f);
+        m.material.emissiveIntensity = 0.65;
+      } else if (isSyn) {
+        m.material.color.setHex(0xff9f0a);
+        m.material.emissive.setHex(0xd97706);
+        m.material.emissiveIntensity = 0.36;
+      } else {
+        m.material.color.setHex(0x3a4152);
+        m.material.emissive.setHex(0x000000);
+        m.material.emissiveIntensity = 0;
+      }
+    });
+  });
+
+  document.getElementById('hud-ex-name').textContent = ex.name;
+  document.getElementById('hud-ex-cue').textContent = ex.cue;
+}
+
+function resetPose() {
+  rig.root.position.set(0, 0, 0);
+  rig.root.rotation.set(0, 0, 0);
+  rig.pelvis.position.set(0, 0.96, 0);
+  rig.pelvis.rotation.set(0, 0, 0);
+  rig.abdomen.rotation.set(0, 0, 0);
+  rig.chest.rotation.set(0, 0, 0);
+  ['armL', 'armR'].forEach((k) => {
+    rig[k].shoulder.rotation.set(0, 0, 0);
+    rig[k].elbow.rotation.set(0, 0, 0);
+  });
+  ['legL', 'legR'].forEach((k) => {
+    rig[k].hip.rotation.set(0, 0, 0);
+    rig[k].knee.rotation.set(0, 0, 0);
+    rig[k].foot.rotation.set(0, 0, 0);
+  });
+}
+
+function updateBiomechanicalFrame(phase) {
+  if (!rig || !activeEx3D) return;
+  resetPose();
+
+  activeEx3D.ago.forEach((k) => {
+    (muscleMeshes[k] || []).forEach((m) => { m.material.emissiveIntensity = 0.5 + 0.35 * phase; });
+  });
+
+  const m = activeEx3D.motion;
+  const { armL, armR, legL, legR, pelvis, abdomen, root } = rig;
+
+  if (m === 'bench_press') {
+    equipment.backPivot.rotation.x = 0;
+    root.rotation.x = -Math.PI / 2;
+    root.position.set(0, 0.57, 1.01);
+    legL.hip.rotation.x = 1.45; legL.knee.rotation.x = 1.55;
+    legR.hip.rotation.x = 1.45; legR.knee.rotation.x = 1.55;
+
+    const shX = -1.35 - 0.25 * phase;
+    const shZ = 0.52 * (1 - phase);
+    const elX = -1.45 * (1 - phase);
+    armL.shoulder.rotation.set(shX, 0, shZ);
+    armR.shoulder.rotation.set(shX, 0, -shZ);
+    armL.elbow.rotation.set(elX, 0, -0.22 * (1 - phase));
+    armR.elbow.rotation.set(elX, 0, 0.22 * (1 - phase));
+  } else if (m === 'incline_press') {
+    equipment.backPivot.rotation.x = Math.PI / 6;
+    root.rotation.x = -Math.PI / 3;
+    root.position.set(0, 0.073, 0.902);
+    legL.hip.rotation.x = 1.05; legL.knee.rotation.x = 1.45;
+    legR.hip.rotation.x = 1.05; legR.knee.rotation.x = 1.45;
+
+    const shX = -1.85 - 0.26 * phase;
+    const shZ = 0.48 * (1 - phase);
+    const elX = -1.45 * (1 - phase);
+    armL.shoulder.rotation.set(shX, 0, shZ);
+    armR.shoulder.rotation.set(shX, 0, -shZ);
+    armL.elbow.rotation.set(elX, 0, -0.2 * (1 - phase));
+    armR.elbow.rotation.set(elX, 0, 0.2 * (1 - phase));
+  } else if (m === 'pushup') {
+    const theta = Math.PI / 2 - 0.12 - 0.16 * phase;
+    root.rotation.x = theta;
+    root.position.set(
+      0,
+      0.06 - 0.10 * Math.cos(theta) - 0.08 * Math.sin(theta),
+      -0.78 + 0.10 * Math.sin(theta) - 0.08 * Math.cos(theta)
+    );
+    legL.foot.rotation.x = 0.85;
+    legR.foot.rotation.x = 0.85;
+
+    const shX = -1.25 - 0.22 * phase;
+    const shZ = 0.50 * (1 - phase);
+    const elX = -1.42 * (1 - phase);
+    armL.shoulder.rotation.set(shX, 0, shZ);
+    armR.shoulder.rotation.set(shX, 0, -shZ);
+    armL.elbow.rotation.set(elX, 0, 0);
+    armR.elbow.rotation.set(elX, 0, 0);
+  } else if (m === 'overhead_press') {
+    const shX = -2.1 - 0.92 * phase;
+    const shZ = 0.45 * (1 - phase);
+    const elX = -1.65 * (1 - phase);
+    armL.shoulder.rotation.set(shX, 0, shZ);
+    armR.shoulder.rotation.set(shX, 0, -shZ);
+    armL.elbow.rotation.set(elX, 0, 0);
+    armR.elbow.rotation.set(elX, 0, 0);
+  } else if (m === 'lateral_raise') {
+    const lift = 1.42 * phase;
+    armL.shoulder.rotation.set(-0.12, 0, lift);
+    armR.shoulder.rotation.set(-0.12, 0, -lift);
+    armL.elbow.rotation.set(-0.22, 0, 0);
+    armR.elbow.rotation.set(-0.22, 0, 0);
+  } else if (m === 'tricep_ext') {
+    armL.shoulder.rotation.set(-2.9, 0, 0.08);
+    armR.shoulder.rotation.set(-2.9, 0, -0.08);
+    const elX = -1.95 * (1 - phase);
+    armL.elbow.rotation.set(elX, 0, 0);
+    armR.elbow.rotation.set(elX, 0, 0);
+  } else if (m === 'pullup') {
+    const shZ = 0.35 + 0.15 * (1 - phase);
+    const shX = -2.85 + 1.35 * phase;
+    const elX = -2.05 * phase;
+    armL.shoulder.rotation.set(shX, 0, shZ);
+    armR.shoulder.rotation.set(shX, 0, -shZ);
+    armL.elbow.rotation.set(elX, 0, 0);
+    armR.elbow.rotation.set(elX, 0, 0);
+    legL.knee.rotation.x = 0.45;
+    legR.knee.rotation.x = 0.45;
+    root.updateMatrixWorld(true);
+    const handWorld = new THREE.Vector3();
+    armL.handGrip.getWorldPosition(handWorld);
+    root.position.y += (2.15 - handWorld.y);
+  } else if (m === 'bent_row') {
+    pelvis.rotation.x = 0.72;
+    legL.hip.rotation.x = -0.35; legL.knee.rotation.x = 0.35;
+    legR.hip.rotation.x = -0.35; legR.knee.rotation.x = 0.35;
+    const shX = -0.68 + 1.15 * phase;
+    const elX = -1.55 * phase;
+    armL.shoulder.rotation.set(shX, 0, 0.12);
+    armR.shoulder.rotation.set(shX, 0, -0.12);
+    armL.elbow.rotation.set(elX, 0, 0);
+    armR.elbow.rotation.set(elX, 0, 0);
+  } else if (m === 'rear_fly') {
+    pelvis.rotation.x = 1.05;
+    legL.hip.rotation.x = -0.3; legL.knee.rotation.x = 0.3;
+    legR.hip.rotation.x = -0.3; legR.knee.rotation.x = 0.3;
+    armL.shoulder.rotation.set(-0.95, 0, 1.35 * phase);
+    armR.shoulder.rotation.set(-0.95, 0, -1.35 * phase);
+    armL.elbow.rotation.set(-0.25, 0, 0);
+    armR.elbow.rotation.set(-0.25, 0, 0);
+  } else if (m === 'bicep_curl') {
+    const elX = -2.25 * phase;
+    armL.shoulder.rotation.set(-0.08 * phase, 0, 0.08);
+    armR.shoulder.rotation.set(-0.08 * phase, 0, -0.08);
+    armL.elbow.rotation.set(elX, 0, 0);
+    armR.elbow.rotation.set(elX, 0, 0);
+  } else if (m === 'squat' || m === 'thruster') {
+    const squatDepth = m === 'thruster' ? Math.max(0, 1 - phase * 1.6) : phase;
+    const hipAng = -1.35 * squatDepth;
+    const kneeAng = 1.65 * squatDepth;
+    pelvis.position.y = 0.96 - 0.34 * squatDepth;
+    pelvis.rotation.x = 0.28 * squatDepth;
+    legL.hip.rotation.x = hipAng; legL.knee.rotation.x = kneeAng;
+    legR.hip.rotation.x = hipAng; legR.knee.rotation.x = kneeAng;
+
+    if (m === 'thruster') {
+      const press = Math.max(0, (phase - 0.35) / 0.65);
+      armL.shoulder.rotation.set(-1.35 - 1.65 * press, 0, 0.25);
+      armR.shoulder.rotation.set(-1.35 - 1.65 * press, 0, -0.25);
+      armL.elbow.rotation.set(-1.85 * (1 - press), 0, 0);
+      armR.elbow.rotation.set(-1.85 * (1 - press), 0, 0);
+    } else {
+      armL.shoulder.rotation.set(-0.85, 0, 0.35);
+      armR.shoulder.rotation.set(-0.85, 0, -0.35);
+      armL.elbow.rotation.set(-1.95, 0, 0);
+      armR.elbow.rotation.set(-1.95, 0, 0);
+    }
+  } else if (m === 'rdl') {
+    const hinge = 1.25 * phase;
+    pelvis.rotation.x = hinge;
+    pelvis.position.z = -0.14 * phase;
+    legL.hip.rotation.x = -hing + 0.18 * phase;
+    legR.hip.rotation.x = -hing + 0.18 * phase;
+    legL.knee.rotation.x = 0.22 * phase;
+    legR.knee.rotation.x = 0.22 * phase;
+    armL.shoulder.rotation.set(-hing, 0, 0.08);
+    armR.shoulder.rotation.set(-hing, 0, -0.08);
+  } else if (m === 'lunge') {
+    pelvis.position.y = 0.96 - 0.33 * phase;
+    legL.hip.rotation.x = -1.25 * phase; legL.knee.rotation.x = 1.35 * phase;
+    legR.hip.rotation.x = 0.55 * phase; legR.knee.rotation.x = 1.02 * phase;
+  } else if (m === 'calf_raise') {
+    pelvis.position.y = 0.96 + 0.075 * phase;
+    legL.foot.rotation.x = 0.42 * phase;
+    legR.foot.rotation.x = 0.42 * phase;
+  } else if (m === 'crunch') {
+    root.rotation.x = -Math.PI / 2;
+    root.position.set(0, 0.11, 0.85);
+    legL.hip.rotation.x = 1.35; legL.knee.rotation.x = 1.55;
+    legR.hip.rotation.x = 1.35; legR.knee.rotation.x = 1.55;
+    abdomen.rotation.x = 0.58 * phase;
+    armL.shoulder.rotation.set(-2.3, 0, 0.4);
+    armR.shoulder.rotation.set(-2.3, 0, -0.4);
+    armL.elbow.rotation.set(-2.1, 0, 0);
+    armR.elbow.rotation.set(-2.1, 0, 0);
+  }
+
+  const eq = activeEx3D.equip;
+  equipment.dbL.visible = eq === 'dumbbells';
+  equipment.dbR.visible = eq === 'dumbbells';
+  equipment.barbell.visible = eq === 'barbell';
+  equipment.bench.visible = (m === 'bench_press' || m === 'incline_press');
+  equipment.pullBar.visible = (eq === 'pullup_bar');
+
+  if (eq === 'barbell') {
+    root.updateMatrixWorld(true);
+    const pL = new THREE.Vector3(), pR = new THREE.Vector3();
+    armL.handGrip.getWorldPosition(pL);
+    armR.handGrip.getWorldPosition(pR);
+    equipment.barbell.position.copy(pL).add(pR).multiplyScalar(0.5);
+    const dir = new THREE.Vector3().subVectors(pL, pR).normalize();
+    equipment.barbell.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir);
+  }
+}
+
+function setupTouchOrbit(canvas) {
+  let dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    camTheta -= (e.clientX - lastX) * 0.012;
+    camPhi = Math.max(0.45, Math.min(2.2, camPhi - (e.clientY - lastY) * 0.01));
+    lastX = e.clientX; lastY = e.clientY;
+  });
+}
+
+function resetCamera() { camTheta = 0.45; camPhi = 1.28; camRadius = 3.1; }
+function togglePause() {
+  isPaused = !isPaused;
+  document.getElementById('btn-pause').textContent = isPaused ? '▶ Reanudar' : '⏸ Pausar';
+}
+function toggleSpeed() {
+  simSpeed = simSpeed === 1.0 ? 0.5 : 1.0;
+  document.getElementById('btn-speed').textContent = `⚡ ${simSpeed.toFixed(1)}x`;
+}
+
+function selectSimExercise(exId) {
+  const found = getAllExercises().find((e) => e.id === exId);
+  if (!found) return;
+  activeEx3D = found;
+  document.getElementById('sim-select').value = exId;
+  applyMuscleHighlights(found);
+}
+
+function openExerciseIn3D(exId) {
+  selectSimExercise(exId);
+  const btn = document.querySelectorAll('.nav-btn')[1];
+  switchTab('3d', btn);
+}
+
+let lastFrameTime = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  if (!is3DActive || !renderer) return;
+  const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+  lastFrameTime = now;
+
+  if (!isPaused) simTime += dt * simSpeed * 2.4;
+  const phase = 0.5 - 0.5 * Math.cos(simTime);
+  updateBiomechanicalFrame(phase);
+
+  const targetY = 0.95;
+  camera.position.set(
+    camRadius * Math.sin(camPhi) * Math.sin(camTheta),
+    targetY + camRadius * Math.cos(camPhi),
+    camRadius * Math.sin(camPhi) * Math.cos(camTheta)
+  );
+  camera.lookAt(0, targetY, 0);
+  renderer.render(scene, camera);
+}
+
+/* ==========================================================================
+   8. NAVEGACIÓN & ARRANQUE OFFLINE
+   ========================================================================== */
+function switchTab(tabId, btnEl) {
+  document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+  document.getElementById(`view-${tabId}`).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  is3DActive = (tabId === '3d');
+  if (is3DActive && renderer) {
+    const canvas = document.getElementById('gl-canvas');
+    camera.aspect = canvas.parentElement.clientWidth / canvas.parentElement.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(canvas.parentElement.clientWidth, canvas.parentElement.clientHeight, false);
+  }
+}
+
+window.addEventListener('online', () => { document.getElementById('net-status').textContent = 'ONLINE · CACHE SINCRONIZADA'; });
+window.addEventListener('offline', () => { document.getElementById('net-status').textContent = '100% OFFLINE · LOCAL'; });
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+loadState(() => {
+  setEnv(state.env);
+  setDayType(state.dayType);
+  renderDayStrip();
+  renderWorkout();
+  renderNutrition();
+  renderDataTab();
+  init3DEngine();
+  requestAnimationFrame(animate);
+});
+</script>
+</body>
+</html>
