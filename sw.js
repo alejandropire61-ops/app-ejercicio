@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kinetix3d-v1.2.0';
+const CACHE_NAME = 'kinetix3d-v1.4.0';
 const CORE_ASSETS = [
   './',
   './index.html',
