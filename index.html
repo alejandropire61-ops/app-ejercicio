@@ -20,6 +20,7 @@
       --synergist: #FF9F0A;
       --accent: #32D74B;
       --blue: #0A84FF;
+      --purple: #BF5AF2;
       --safe-bottom: env(safe-area-inset-bottom, 12px);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -109,6 +110,7 @@
     }
     .tag.ago { background: rgba(255, 59, 48, 0.16); color: #FF6961; border: 1px solid rgba(255, 59, 48, 0.35); }
     .tag.syn { background: rgba(255, 159, 10, 0.15); color: #FFB340; border: 1px solid rgba(255, 159, 10, 0.3); }
+    .tag.eq { background: rgba(10, 132, 255, 0.14); color: #64B5F6; border: 1px solid rgba(10, 132, 255, 0.3); }
     .btn-3d {
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
       padding: 7px 9px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
@@ -194,6 +196,43 @@
       padding: 8px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
+    /* AI Coach View */
+    .ai-hero {
+      background: linear-gradient(135deg, rgba(191, 90, 242, 0.16), rgba(10, 132, 255, 0.14));
+      border: 1px solid rgba(191, 90, 242, 0.35);
+      border-radius: 14px; padding: 13px; margin-bottom: 10px;
+    }
+    .ai-score-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .ai-score-badge {
+      min-width: 58px; height: 58px; border-radius: 14px;
+      background: rgba(18, 19, 26, 0.9); border: 1px solid var(--purple);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .ai-score-badge strong { font-size: 18px; font-weight: 900; color: var(--purple); line-height: 1; }
+    .ai-score-badge span { font-size: 9px; color: var(--muted); margin-top: 2px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .kpi-box {
+      background: rgba(18, 19, 26, 0.85); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 6px; text-align: center;
+    }
+    .kpi-box strong { display: block; font-size: 14px; font-weight: 800; }
+    .kpi-box span { font-size: 10px; color: var(--muted); }
+    .ai-insight {
+      padding: 8px 10px; border-radius: 9px; background: var(--surface-2);
+      border-left: 3px solid var(--blue); font-size: 12px; line-height: 1.4; margin-bottom: 7px;
+    }
+    .ai-insight.warn { border-left-color: var(--synergist); }
+    .ai-insight.good { border-left-color: var(--accent); }
+    .vol-row { margin-bottom: 8px; }
+    .vol-head { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; }
+    .ai-llm-output {
+      margin-top: 10px; padding: 10px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 12px; line-height: 1.5; color: var(--text); user-select: text;
+    }
+    .ai-llm-output p { margin-bottom: 7px; }
+    .ai-llm-output p:last-child { margin-bottom: 0; }
+
     /* Nutrition */
     .macro-bar-wrap { margin-bottom: 10px; }
     .macro-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
@@ -271,18 +310,18 @@
       padding: 5px 8px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
 
-    /* Bottom Navigation */
+    /* Bottom Navigation (5 Tabs) */
     nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 520px;
       background: var(--surface); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px calc(6px + var(--safe-bottom)); z-index: 30;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 2px calc(6px + var(--safe-bottom)); z-index: 30;
     }
     .nav-btn {
       background: none; border: none; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-size: 11px; font-weight: 700; padding: 4px; cursor: pointer;
+      font-size: 10px; font-weight: 700; padding: 4px 2px; cursor: pointer;
     }
     .nav-btn.active { color: var(--agonist); }
 
@@ -293,7 +332,7 @@
       padding: 8px 14px; border-radius: 99px; z-index: 50; display: none;
       box-shadow: 0 6px 20px rgba(50, 215, 75, 0.35);
     }
-    input[type="text"], input[type="number"] {
+    input[type="text"], input[type="number"], input[type="password"] {
       width: 100%; background: var(--surface-2); border: 1px solid var(--border);
       color: var(--text); padding: 9px 10px; border-radius: 9px; font-size: 13px; margin-bottom: 8px;
     }
@@ -351,7 +390,57 @@
       </div>
     </section>
 
-    <!-- VISTA 3: NUTRICIÓN CERO BÁSCULA -->
+    <!-- VISTA 3: AGENTE IA DE PROGRESO SEMANAL -->
+    <section id="view-ai" class="view">
+      <div class="ai-hero">
+        <div class="ai-score-row">
+          <div>
+            <div style="font-size:11px;font-weight:800;color:var(--purple);letter-spacing:0.5px;">AGENTE BIOMECÁNICO SEMANAL</div>
+            <h3 id="ai-week-label" style="font-size:15px;font-weight:800;margin-top:2px;">Semana Actual</h3>
+            <p id="ai-week-sub" style="font-size:11px;color:var(--muted);margin-top:2px;">Comparativa vs. semana previa</p>
+          </div>
+          <div class="ai-score-badge">
+            <strong id="ai-score-val">—</strong>
+            <span>SCORE</span>
+          </div>
+        </div>
+        <div class="kpi-grid" id="ai-kpis"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:13px;font-weight:800;">🧠 Diagnóstico Semanal & Fatiga</span>
+          <button class="btn-3d" onclick="renderAICoach()">↻ Recalcular</button>
+        </div>
+        <div id="ai-insights-list"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:4px;">📊 Volumen Efectivo por Músculo (Series/Sem)</div>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:10px;">Meta hipertrofia: 8–18 series efectivas (1.0 agonista · 0.5 sinergista).</p>
+        <div id="ai-volume-bars"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:6px;">🎯 Ajustes de Carga para Próxima Semana</div>
+        <div id="ai-next-week-plan"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:800;margin-bottom:4px;">✨ Consultor IA Profundo (Gemini / Prompt)</div>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:8px;">
+          Opcional: usa tu propia API Key de Google AI Studio (guardada solo en tu dispositivo) o exporta el paquete de datos para pegarlo en tu chat IA.
+        </p>
+        <input type="password" id="gemini-key-input" placeholder="API Key Google AI Studio (AIza...)" onchange="saveGeminiKey(this.value)" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="log-btn" id="btn-ask-gemini" style="background:var(--purple);" onclick="askGeminiCoach()">✨ Analizar con Gemini</button>
+          <button class="log-btn" style="background:var(--surface-2);border:1px solid var(--border);" onclick="copyAIPrompt()">📋 Copiar Prompt IA</button>
+        </div>
+        <div id="ai-llm-box" style="display:none;" class="ai-llm-output"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: NUTRICIÓN CERO BÁSCULA -->
     <section id="view-nutri" class="view">
       <div class="env-switch">
         <button class="env-btn active" id="btn-day-train" onclick="setDayType('train')">🔥 Día Entreno (2,600 kcal)</button>
@@ -412,7 +501,7 @@
       </div>
     </section>
 
-    <!-- VISTA 4: CALENDARIO, RACHAS, PR & RESPALDO -->
+    <!-- VISTA 5: CALENDARIO, RACHAS, PR & RESPALDO -->
     <section id="view-data" class="view">
       <div class="card">
         <div class="streak-banner">
@@ -481,10 +570,11 @@
   </div>
 
   <nav>
-    <button class="nav-btn active" onclick="switchTab('train', this)"><span>🏋️</span>Rutina</button>
-    <button class="nav-btn" onclick="switchTab('3d', this)"><span>🧬</span>3D Bio</button>
-    <button class="nav-btn" onclick="switchTab('nutri', this)"><span>🥩</span>Nutrición</button>
-    <button class="nav-btn" onclick="switchTab('data', this)"><span>📅</span>Historial</button>
+    <button class="nav-btn active" data-tab="train" onclick="switchTab('train', this)"><span>🏋️</span>Rutina</button>
+    <button class="nav-btn" data-tab="3d" onclick="switchTab('3d', this)"><span>🧬</span>3D Bio</button>
+    <button class="nav-btn" data-tab="ai" onclick="switchTab('ai', this)"><span>🤖</span>Coach IA</button>
+    <button class="nav-btn" data-tab="nutri" onclick="switchTab('nutri', this)"><span>🥩</span>Nutrición</button>
+    <button class="nav-btn" data-tab="data" onclick="switchTab('data', this)"><span>📅</span>Historial</button>
   </nav>
 </div>
 
@@ -502,7 +592,7 @@ function getLocalDateKey(d = new Date()) {
 const TODAY_KEY = getLocalDateKey();
 
 /* ==========================================================================
-   2. BASE DE DATOS DE PERIODIZACIÓN HÍBRIDA (5+1 DÍAS + CORE 4X/SEM)
+   2. BASE DE DATOS ADAPTADA AL EQUIPAMIENTO REAL DEL GIMNASIO (20 ESTACIONES)
    ========================================================================== */
 const MUSCLE_NAMES = {
   chest: 'Pectoral Mayor', front_delt: 'Deltoides Anterior', side_delt: 'Deltoides Lateral',
@@ -510,20 +600,36 @@ const MUSCLE_NAMES = {
   rhomboids: 'Romboides', erectors: 'Erectores Espinales', biceps: 'Bíceps Braquial',
   triceps: 'Tríceps Braquial', forearms: 'Antebrazos', abs: 'Recto Abdominal',
   obliques: 'Oblicuos', glutes: 'Glúteo Mayor', quads: 'Cuádriceps',
-  hamstrings: 'Isquiotibiales', calves: 'Gemelos'
+  hamstrings: 'Isquiotibiales', calves: 'Gemelos', adductors: 'Aductores'
+};
+
+const LEGACY_EXERCISES = {
+  barbell_row: { name: 'Remo Inclinado con Barra', ago: ['lats', 'rhomboids', 'traps'], syn: ['biceps', 'rear_delt', 'erectors'] },
+  lat_pulldown: { name: 'Jalón al Pecho Agarre Neutro', ago: ['lats'], syn: ['biceps', 'rhomboids'] },
+  face_pull: { name: 'Face Pulls / Deltoide Posterior', ago: ['rear_delt', 'traps'], syn: ['rhomboids'] },
+  barbell_curl: { name: 'Curl de Bíceps con Barra', ago: ['biceps'], syn: ['forearms'] },
+  rdl_bar: { name: 'Peso Muerto Rumano con Barra', ago: ['hamstrings', 'glutes'], syn: ['erectors', 'forearms'] },
+  leg_press: { name: 'Prensa / Sentadilla Frontal', ago: ['quads'], syn: ['glutes'] },
+  calf_raise_gym: { name: 'Elevación de Talones de Pie', ago: ['calves'], syn: [] },
+  abs_crunch_gym: { name: 'Crunch Abdominal Concentrado', ago: ['abs'], syn: ['obliques'] },
+  incline_db: { name: 'Press Inclinado Mancuernas 30°', ago: ['chest', 'front_delt'], syn: ['triceps'] },
+  ohp_db: { name: 'Press Militar Sentado Mancuernas', ago: ['front_delt', 'side_delt'], syn: ['triceps', 'traps'] },
+  lat_raise_gym: { name: 'Elevaciones Laterales Mancuernas', ago: ['side_delt'], syn: ['traps'] },
+  tricep_pushdown: { name: 'Extensión de Tríceps en Polea', ago: ['triceps'], syn: ['front_delt'] },
+  abs_lower_gym: { name: 'Crunch Inverso / Elevación Pélvica', ago: ['abs'], syn: ['obliques'] }
 };
 
 const PROGRAM = [
   {
     day: 'Día 1 · Push A',
-    focus: 'Pectoral, Deltoide Ant/Lat, Tríceps & Core Inf.',
+    focus: 'Pectoral Completo, Deltoide 3D, Tríceps & Core Declinado',
     gym: [
-      { id: 'bench_bar', name: 'Press Banca Plano con Barra', sets: 4, minR: 5, maxR: 7, rir: 2, defW: 70, defBW: false, motion: 'bench_press', equip: 'barbell', ago: ['chest', 'front_delt'], syn: ['triceps'], cue: 'Retracción escapular, trayectoria ligeramente diagonal al esternón.' },
-      { id: 'incline_db', name: 'Press Inclinado Mancuernas 30°', sets: 3, minR: 8, maxR: 10, rir: 1, defW: 24, defBW: false, motion: 'incline_press', equip: 'dumbbells', ago: ['chest', 'front_delt'], syn: ['triceps'], cue: 'Enfoque clavicular, estiramiento profundo sin perder arco torácico.' },
-      { id: 'ohp_db', name: 'Press Militar Sentado Mancuernas', sets: 3, minR: 8, maxR: 10, rir: 2, defW: 18, defBW: false, motion: 'overhead_press', equip: 'dumbbells', ago: ['front_delt', 'side_delt'], syn: ['triceps', 'traps'], cue: 'Codos ligeramente adelantados en plano escapular, abdomen firme.' },
-      { id: 'lat_raise_gym', name: 'Elevaciones Laterales Mancuernas', sets: 4, minR: 12, maxR: 15, rir: 1, defW: 10, defBW: false, motion: 'lateral_raise', equip: 'dumbbells', ago: ['side_delt'], syn: ['traps'], cue: 'Lidera con los codos hasta la horizontal, evita balanceo lumbar.' },
-      { id: 'tricep_pushdown', name: 'Extensión de Tríceps en Polea', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 25, defBW: false, motion: 'tricep_ext', equip: 'dumbbells', ago: ['triceps'], syn: ['front_delt'], cue: 'Húmero fijo pegado al torso, extensión completa del codo.' },
-      { id: 'abs_lower_gym', name: 'Crunch Inverso / Elevación Pélvica', sets: 3, minR: 12, maxR: 16, rir: 1, defW: 0, defBW: true, motion: 'crunch', equip: 'none', ago: ['abs'], syn: ['obliques'], cue: 'Enrolla la pelvis hacia las costillas sin balanceo lumbar.' }
+      { id: 'bench_bar', name: 'Press Banca Plano con Barra', station: 'Rack Press Olímpico', sets: 4, minR: 5, maxR: 7, rir: 2, defW: 70, defBW: false, motion: 'bench_press', equip: 'barbell', ago: ['chest', 'front_delt'], syn: ['triceps'], cue: 'Retracción escapular en banco plano, trayectoria diagonal controlada al esternón.' },
+      { id: 'incline_smith', name: 'Press Inclinado en Máquina Smith', station: 'Multipower Guiada', sets: 3, minR: 8, maxR: 10, rir: 1, defW: 50, defBW: false, motion: 'incline_press', equip: 'barbell', ago: ['chest', 'front_delt'], syn: ['triceps'], cue: 'Banco a 30° dentro de la Smith; enfoca haz clavicular con máxima estabilidad.' },
+      { id: 'ohp_smith_db', name: 'Press Militar Sentado (Mancuernas/Smith)', station: 'Multipower / Zona Mancuernas', sets: 3, minR: 8, maxR: 10, rir: 2, defW: 18, defBW: false, motion: 'overhead_press', equip: 'dumbbells', ago: ['front_delt', 'side_delt'], syn: ['triceps', 'traps'], cue: 'Codos ligeramente adelantados en plano escapular, abdomen bloqueado.' },
+      { id: 'cable_lat_raise_1', name: 'Elevaciones Laterales en Polea Baja', station: 'Estación Multipolea / Cruce', sets: 4, minR: 12, maxR: 15, rir: 1, defW: 10, defBW: false, motion: 'lateral_raise', equip: 'dumbbells', ago: ['side_delt'], syn: ['traps'], cue: 'Cable por detrás o delante del cuerpo para tensión uniforme desde el inicio.' },
+      { id: 'cable_tricep_1', name: 'Extensión de Tríceps en Polea Alta', station: 'Estación Multipolea', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 25, defBW: false, motion: 'tricep_ext', equip: 'dumbbells', ago: ['triceps'], syn: ['front_delt'], cue: 'Húmero fijo al costado del torso, extensión completa del codo.' },
+      { id: 'decline_crunch_1', name: 'Crunch Abdominal en Banco Declinado', station: 'Banco Declinado Reysan', sets: 3, minR: 12, maxR: 16, rir: 1, defW: 0, defBW: true, motion: 'crunch', equip: 'none', ago: ['abs'], syn: ['obliques'], cue: 'Flexiona la columna torácica acercando costillas a pelvis sin tirar del cuello.' }
     ],
     home: [
       { id: 'pushup_weighted', name: 'Flexiones con Déficit', sets: 4, minR: 10, maxR: 15, rir: 1, defW: 0, defBW: true, motion: 'pushup', equip: 'none', ago: ['chest', 'front_delt'], syn: ['triceps', 'abs'], cue: 'Cuerpo en bloque rígido, baja el pecho por debajo del nivel de las manos.' },
@@ -538,11 +644,11 @@ const PROGRAM = [
     day: 'Día 2 · Pull A',
     focus: 'Amplitud Dorsal V-Taper, Espalda Alta & Bíceps',
     gym: [
-      { id: 'pullup_weighted', name: 'Dominadas Pronas', sets: 4, minR: 6, maxR: 10, rir: 1, defW: 0, defBW: true, motion: 'pullup', equip: 'pullup_bar', ago: ['lats', 'rhomboids'], syn: ['biceps', 'rear_delt', 'forearms'], cue: 'Inicia deprimiendo escápulas, lleva el pecho hacia la barra.' },
-      { id: 'barbell_row', name: 'Remo Inclinado con Barra', sets: 4, minR: 6, maxR: 8, rir: 2, defW: 65, defBW: false, motion: 'bent_row', equip: 'barbell', ago: ['lats', 'rhomboids', 'traps'], syn: ['biceps', 'rear_delt', 'erectors'], cue: 'Torso a 45°, columna neutra, tracciona hacia el ombligo.' },
-      { id: 'lat_pulldown', name: 'Jalón al Pecho Agarre Neutro', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 55, defBW: false, motion: 'pullup', equip: 'pullup_bar', ago: ['lats'], syn: ['biceps', 'rhomboids'], cue: 'Codos apuntando hacia las caderas en el punto bajo.' },
-      { id: 'face_pull', name: 'Face Pulls / Deltoide Posterior', sets: 3, minR: 15, maxR: 18, rir: 1, defW: 15, defBW: false, motion: 'rear_fly', equip: 'dumbbells', ago: ['rear_delt', 'traps'], syn: ['rhomboids'], cue: 'Rotación externa humeral al final del recorrido.' },
-      { id: 'barbell_curl', name: 'Curl de Bíceps con Barra', sets: 3, minR: 8, maxR: 10, rir: 1, defW: 30, defBW: false, motion: 'bicep_curl', equip: 'barbell', ago: ['biceps'], syn: ['forearms'], cue: 'Codos estables a los costados, supinación completa.' }
+      { id: 'pullup_weighted', name: 'Dominadas Pronas', station: 'Barra Multiagarre Estación Dual', sets: 4, minR: 6, maxR: 10, rir: 1, defW: 0, defBW: true, motion: 'pullup', equip: 'pullup_bar', ago: ['lats', 'rhomboids'], syn: ['biceps', 'rear_delt', 'forearms'], cue: 'Inicia deprimiendo escápulas, lleva el pecho hacia la barra.' },
+      { id: 'tbar_chest_row_2', name: 'Remo en T con Apoyo al Pecho', station: 'Máquina Remo T (Discos)', sets: 4, minR: 8, maxR: 10, rir: 1, defW: 35, defBW: false, motion: 'bent_row', equip: 'barbell', ago: ['lats', 'rhomboids', 'traps'], syn: ['biceps', 'rear_delt'], cue: 'Apoya firme el esternón en el pad; tracciona sin fatigar zona lumbar.' },
+      { id: 'lat_pulldown_brtw', name: 'Jalón al Pecho (Agarre Ancho/Neutro)', station: 'Máquina Pulldown BRTW', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 55, defBW: false, motion: 'pullup', equip: 'pullup_bar', ago: ['lats'], syn: ['biceps', 'rhomboids'], cue: 'Bloquea muslos bajo rodillos, lleva codos hacia las caderas.' },
+      { id: 'face_pull_cable_2', name: 'Face Pulls en Polea con Cuerda', station: 'Estación Multipolea', sets: 3, minR: 15, maxR: 18, rir: 1, defW: 20, defBW: false, motion: 'rear_fly', equip: 'dumbbells', ago: ['rear_delt', 'traps'], syn: ['rhomboids'], cue: 'Tira hacia la frente abriendo la cuerda con rotación externa humeral.' },
+      { id: 'preacher_curl_2', name: 'Curl en Banco Predicador (Discos)', station: 'Máquina Predicador Palanca', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 15, defBW: false, motion: 'preacher_curl', equip: 'dumbbells', ago: ['biceps'], syn: ['forearms'], cue: 'Tríceps apoyados en el pad inclinado, evita hiperextender abajo.' }
     ],
     home: [
       { id: 'pullup_home', name: 'Dominadas Pronas en Barra', sets: 4, minR: 6, maxR: 12, rir: 1, defW: 0, defBW: true, motion: 'pullup', equip: 'pullup_bar', ago: ['lats', 'rhomboids'], syn: ['biceps', 'rear_delt', 'forearms'], cue: 'Rango completo desde extensión total hasta barbilla sobre barra.' },
@@ -554,13 +660,14 @@ const PROGRAM = [
   },
   {
     day: 'Día 3 · Legs A',
-    focus: 'Fuerza Cuádriceps, Isquios & Core Sup.',
+    focus: 'Cuádriceps Completo, Isquios en Elongación & Core',
     gym: [
-      { id: 'back_squat', name: 'Sentadilla Trasera con Barra', sets: 4, minR: 5, maxR: 7, rir: 2, defW: 90, defBW: false, motion: 'squat', equip: 'barbell', ago: ['quads', 'glutes'], syn: ['hamstrings', 'erectors', 'abs'], cue: 'Rodillas siguen la línea de la punta del pie, rompe el paralelo.' },
-      { id: 'rdl_bar', name: 'Peso Muerto Rumano con Barra', sets: 3, minR: 8, maxR: 10, rir: 2, defW: 80, defBW: false, motion: 'rdl', equip: 'barbell', ago: ['hamstrings', 'glutes'], syn: ['erectors', 'forearms'], cue: 'Bisagra pura de cadera hacia atrás, barra rozando muslos.' },
-      { id: 'leg_press', name: 'Prensa / Sentadilla Frontal', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 120, defBW: false, motion: 'squat', equip: 'barbell', ago: ['quads'], syn: ['glutes'], cue: 'Flexión profunda de rodilla manteniendo pelvis neutra.' },
-      { id: 'calf_raise_gym', name: 'Elevación de Talones de Pie', sets: 4, minR: 12, maxR: 15, rir: 1, defW: 50, defBW: false, motion: 'calf_raise', equip: 'dumbbells', ago: ['calves'], syn: [], cue: 'Pausa de 2s en estiramiento inferior para eliminar rebote aquíleo.' },
-      { id: 'abs_crunch_gym', name: 'Crunch Abdominal Concentrado', sets: 3, minR: 15, maxR: 20, rir: 1, defW: 0, defBW: true, motion: 'crunch', equip: 'none', ago: ['abs'], syn: ['obliques'], cue: 'Flexión torácica acercando costillas a la pelvis.' }
+      { id: 'back_squat', name: 'Sentadilla Trasera con Barra', station: 'Rack Olímpico', sets: 4, minR: 6, maxR: 8, rir: 2, defW: 80, defBW: false, motion: 'squat', equip: 'barbell', ago: ['quads', 'glutes'], syn: ['hamstrings', 'erectors', 'abs'], cue: 'Rodillas alineadas con punteras, rompe el paralelo con control.' },
+      { id: 'leg_press_45', name: 'Prensa de Piernas 45°', station: 'Prensa 45° Discos', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 120, defBW: false, motion: 'squat', equip: 'barbell', ago: ['quads', 'glutes'], syn: ['adductors'], cue: 'Pies a anchura media en parte media-baja de plataforma sin despegar lumbar.' },
+      { id: 'seated_leg_curl_3', name: 'Curl Femoral Sentado (Leva)', station: 'Máquina Dual Ext/Curl Sentado', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 30, defBW: false, motion: 'leg_curl', equip: 'none', ago: ['hamstrings'], syn: ['calves'], cue: 'Cadera flexionada a 90° maximiza el estiramiento proximal del isquio.' },
+      { id: 'leg_extension_3', name: 'Extensión de Cuádriceps (Placas)', station: 'Máquina Leg Extension', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 40, defBW: false, motion: 'leg_ext', equip: 'none', ago: ['quads'], syn: [], cue: 'Alinea eje de rodilla con la leva; pausa de 1s en extensión completa.' },
+      { id: 'calf_press_3', name: 'Gemelos en Prensa 45° / Smith', station: 'Prensa 45° / Multipower', sets: 4, minR: 12, maxR: 16, rir: 1, defW: 60, defBW: false, motion: 'calf_raise', equip: 'barbell', ago: ['calves'], syn: [], cue: 'Pausa de 2s en dorsiflexión profunda abajo para anular rebote aquíleo.' },
+      { id: 'cable_crunch_3', name: 'Crunch Abdominal en Polea Alta', station: 'Estación Multipolea', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 25, defBW: false, motion: 'crunch', equip: 'none', ago: ['abs'], syn: ['obliques'], cue: 'Cadera fija; enrolla el esternón hacia el ombligo exhalando al bajar.' }
     ],
     home: [
       { id: 'bulgarian_home', name: 'Sentadilla Búlgara Mancuernas', sets: 4, minR: 8, maxR: 10, rir: 1, defW: 16, defBW: false, motion: 'lunge', equip: 'dumbbells', ago: ['quads', 'glutes'], syn: ['hamstrings', 'abs'], cue: 'Desciende verticalmente manteniendo estabilidad pélvica.' },
@@ -572,13 +679,14 @@ const PROGRAM = [
   },
   {
     day: 'Día 4 · Upper B',
-    focus: 'Hipertrofia Torso V & Brazos',
+    focus: 'Hipertrofia Torso V, Cruces en Polea & Predicador',
     gym: [
-      { id: 'incline_bar', name: 'Press Inclinado con Barra', sets: 4, minR: 8, maxR: 10, rir: 1, defW: 60, defBW: false, motion: 'incline_press', equip: 'barbell', ago: ['chest', 'front_delt'], syn: ['triceps'], cue: 'Desciende hacia la parte alta del pecho con antebrazos verticales.' },
-      { id: 'seated_row', name: 'Remo Horizontal Concentrado', sets: 4, minR: 10, maxR: 12, rir: 1, defW: 55, defBW: false, motion: 'bent_row', equip: 'dumbbells', ago: ['lats', 'rhomboids'], syn: ['biceps', 'rear_delt'], cue: 'Junta escápulas sin hiperextender la zona lumbar.' },
-      { id: 'lat_raise_4b', name: 'Elevaciones Laterales 3D', sets: 4, minR: 12, maxR: 15, rir: 1, defW: 10, defBW: false, motion: 'lateral_raise', equip: 'dumbbells', ago: ['side_delt'], syn: ['traps'], cue: 'Tensión constante evitando descansar abajo.' },
-      { id: 'skullcrusher', name: 'Press Francés / Extensión Tríceps', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 25, defBW: false, motion: 'tricep_ext', equip: 'barbell', ago: ['triceps'], syn: [], cue: 'Codos apuntando al techo, baja controlado.' },
-      { id: 'hammer_curl', name: 'Curl Martillo con Mancuernas', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 14, defBW: false, motion: 'bicep_curl', equip: 'dumbbells', ago: ['biceps', 'forearms'], syn: [], cue: 'Agarre neutro para braquial anterior y braquiorradial.' }
+      { id: 'incline_bar', name: 'Press Inclinado en Smith / Rack', station: 'Multipower / Rack Multinivel', sets: 4, minR: 8, maxR: 10, rir: 1, defW: 55, defBW: false, motion: 'incline_press', equip: 'barbell', ago: ['chest', 'front_delt'], syn: ['triceps'], cue: 'Desciende hacia la parte alta del pecho con antebrazos verticales.' },
+      { id: 'tbar_row_4', name: 'Remo en T con Apoyo al Pecho', station: 'Máquina Remo T (Discos)', sets: 4, minR: 10, maxR: 12, rir: 1, defW: 35, defBW: false, motion: 'bent_row', equip: 'barbell', ago: ['lats', 'rhomboids', 'traps'], syn: ['biceps', 'rear_delt'], cue: 'Usa agarre neutro para dorsal bajo o prono para romboides/trapecio.' },
+      { id: 'cable_fly_4', name: 'Cruces en Polea Alta / Media', station: 'Cruce de Poleas Dual', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 15, defBW: false, motion: 'cable_fly', equip: 'none', ago: ['chest', 'front_delt'], syn: ['biceps'], cue: 'Codos semiflexionados fijos; junta las manos frente al esternón 1s.' },
+      { id: 'cable_lat_4', name: 'Elevaciones Laterales en Polea Baja', station: 'Cruce de Poleas Dual', sets: 4, minR: 12, maxR: 15, rir: 1, defW: 10, defBW: false, motion: 'lateral_raise', equip: 'dumbbells', ago: ['side_delt'], syn: ['traps'], cue: 'Sujeta la estructura con la mano libre para inclinar levemente el torso.' },
+      { id: 'preacher_curl_4', name: 'Curl Predicador en Máquina (Discos)', station: 'Banco Predicador Palanca', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 15, defBW: false, motion: 'preacher_curl', equip: 'dumbbells', ago: ['biceps'], syn: ['forearms'], cue: 'Controla los últimos 30° de bajada sin despegar axilas del soporte.' },
+      { id: 'rope_pushdown_4', name: 'Extensión Tríceps en Polea con Cuerda', station: 'Estación Multipolea', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 25, defBW: false, motion: 'tricep_ext', equip: 'dumbbells', ago: ['triceps'], syn: [], cue: 'Separa los extremos de la cuerda abajo bloqueando el codo.' }
     ],
     home: [
       { id: 'floor_press', name: 'Floor Press con Mancuernas', sets: 4, minR: 10, maxR: 12, rir: 1, defW: 20, defBW: false, motion: 'bench_press', equip: 'dumbbells', ago: ['chest', 'triceps'], syn: ['front_delt'], cue: 'Pausa suave de tríceps en el suelo y empuje explosivo.' },
@@ -590,13 +698,14 @@ const PROGRAM = [
   },
   {
     day: 'Día 5 · Lower B',
-    focus: 'Cadena Posterior, Glúteo & Oblicuos',
+    focus: 'Hip Thrust, Sentadilla Hack 45°, Femoral & Rueda Core',
     gym: [
-      { id: 'deadlift_gym', name: 'Peso Muerto Convencional', sets: 3, minR: 5, maxR: 6, rir: 2, defW: 105, defBW: false, motion: 'rdl', equip: 'barbell', ago: ['hamstrings', 'glutes', 'erectors'], syn: ['quads', 'traps', 'forearms'], cue: 'Empuja el suelo con los pies, bloquea cadera con glúteos.' },
-      { id: 'walking_lunge', name: 'Zancadas con Mancuernas', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 18, defBW: false, motion: 'lunge', equip: 'dumbbells', ago: ['quads', 'glutes'], syn: ['hamstrings', 'abs'], cue: 'Zancada media-larga para reclutar glúteo mayor y cuádriceps.' },
-      { id: 'leg_curl_rdl', name: 'Peso Muerto Piernas Rígidas', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 60, defBW: false, motion: 'rdl', equip: 'barbell', ago: ['hamstrings'], syn: ['glutes', 'erectors'], cue: 'Máxima tensión isquiotibial en estiramiento.' },
-      { id: 'calf_5b', name: 'Gemelos con Barra / Mancuernas', sets: 4, minR: 15, maxR: 20, rir: 1, defW: 40, defBW: false, motion: 'calf_raise', equip: 'barbell', ago: ['calves'], syn: [], cue: 'Recorrido completo arriba y abajo.' },
-      { id: 'oblique_crunch', name: 'Crunch Bicicleta / Oblicuos', sets: 3, minR: 16, maxR: 22, rir: 1, defW: 0, defBW: true, motion: 'crunch', equip: 'none', ago: ['obliques', 'abs'], syn: [], cue: 'Enfoca la rotación torácica y contracción lateral del abdomen.' }
+      { id: 'hip_thrust_5', name: 'Hip Thrust en Máquina (Discos)', station: 'Estación Hip Thrust Plataforma', sets: 4, minR: 8, maxR: 10, rir: 1, defW: 60, defBW: false, motion: 'hip_thrust', equip: 'none', ago: ['glutes', 'hamstrings'], syn: ['abs'], cue: 'Mentón recogido, retroversión pélvica arriba y pausa isométrica de 1s.' },
+      { id: 'hack_squat_5', name: 'Sentadilla Hack 45°', station: 'Máquina Hack Squat 45°', sets: 3, minR: 8, maxR: 10, rir: 1, defW: 60, defBW: false, motion: 'squat', equip: 'none', ago: ['quads', 'glutes'], syn: ['adductors'], cue: 'Espalda pegada al carro, desciende hasta flexión máxima de rodilla.' },
+      { id: 'prone_curl_5', name: 'Curl Femoral Tumbado (Placas)', station: 'Máquina Prone Leg Curl', sets: 3, minR: 10, maxR: 12, rir: 1, defW: 35, defBW: false, motion: 'leg_curl', equip: 'none', ago: ['hamstrings'], syn: ['calves'], cue: 'Presiona la pelvis contra el banco angulado para evitar arquear la lumbar.' },
+      { id: 'adductor_5', name: 'Aductor de Cadera en Máquina', station: 'Máquina Dual Pluex', sets: 3, minR: 12, maxR: 15, rir: 1, defW: 45, defBW: false, motion: 'squat', equip: 'none', ago: ['adductors'], syn: ['glutes'], cue: 'Controla la apertura excéntrica en 2 segundos antes de cerrar.' },
+      { id: 'calf_5b', name: 'Gemelos en Prensa 45° / Smith', station: 'Prensa 45° / Multipower', sets: 4, minR: 15, maxR: 20, rir: 1, defW: 60, defBW: false, motion: 'calf_raise', equip: 'barbell', ago: ['calves'], syn: [], cue: 'Recorrido completo arriba y abajo sin acortar el rango.' },
+      { id: 'ab_wheel_5', name: 'Rueda Abdominal (Ab Wheel)', station: 'Zona Funcional Colchoneta', sets: 3, minR: 10, maxR: 15, rir: 1, defW: 0, defBW: true, motion: 'ab_wheel', equip: 'none', ago: ['abs', 'obliques'], syn: ['lats', 'front_delt'], cue: 'Mantén retroversión pélvica (glúteos apretados) al extender hacia adelante.' }
     ],
     home: [
       { id: 'sumo_home', name: 'Peso Muerto Sumo Mochila + Manc.', sets: 4, minR: 10, maxR: 12, rir: 1, defW: 28, defBW: false, motion: 'squat', equip: 'dumbbells', ago: ['glutes', 'quads', 'hamstrings'], syn: ['erectors'], cue: 'Puntas a 45°, abre rodillas y empuja con talones.' },
@@ -608,12 +717,12 @@ const PROGRAM = [
   },
   {
     day: 'Día 6 · Opcional',
-    focus: 'Acondicionamiento Metabólico, Deltoides & Plancha Core',
+    focus: 'Trineo Prowler, Deltoide 3D & Plancha Core',
     gym: [
-      { id: 'thruster_gym', name: 'Thrusters Metabólicos con Barra', sets: 4, minR: 10, maxR: 12, rir: 2, defW: 35, defBW: false, motion: 'thruster', equip: 'barbell', ago: ['quads', 'front_delt', 'glutes'], syn: ['triceps', 'abs'], cue: 'Transición fluida de sentadilla frontal a empuje vertical.' },
-      { id: 'superset_delts_g', name: 'Elevaciones Laterales Alta Densidad', sets: 4, minR: 15, maxR: 20, rir: 1, defW: 9, defBW: false, motion: 'lateral_raise', equip: 'dumbbells', ago: ['side_delt'], syn: ['rear_delt', 'traps'], cue: 'Descansos cortos de 45s para congestión metabólica.' },
-      { id: 'rear_delt_g', name: 'Pájaros Posteriores Mancuernas', sets: 3, minR: 15, maxR: 20, rir: 1, defW: 9, defBW: false, motion: 'rear_fly', equip: 'dumbbells', ago: ['rear_delt'], syn: ['rhomboids'], cue: 'Completa la estética 3D del hombro.' },
-      { id: 'plank_6_g', name: 'Plancha Abdominal RKC (Segundos)', sets: 4, minR: 35, maxR: 50, rir: 1, defW: 0, defBW: true, motion: 'plank', equip: 'none', ago: ['abs', 'obliques'], syn: ['glutes', 'front_delt'], cue: 'Retroversión pélvica, contrae glúteos y abdomen al máximo.' }
+      { id: 'sled_push_6', name: 'Empuje de Trineo (Pasadas 20m)', station: 'Pista Césped Trineo Prowler', sets: 5, minR: 1, maxR: 2, rir: 2, defW: 40, defBW: false, motion: 'sled_push', equip: 'none', ago: ['quads', 'glutes', 'calves'], syn: ['abs', 'front_delt'], cue: 'Torso inclinado 45°, brazos bloqueados, zancadas potentes y continuas.' },
+      { id: 'superset_delts_g', name: 'Elevaciones Laterales en Polea', station: 'Cruce de Poleas Dual', sets: 4, minR: 15, maxR: 20, rir: 1, defW: 10, defBW: false, motion: 'lateral_raise', equip: 'dumbbells', ago: ['side_delt'], syn: ['rear_delt', 'traps'], cue: 'Descansos cortos de 45s para congestión metabólica en deltoide lateral.' },
+      { id: 'rear_delt_g', name: 'Pájaros / Cruce Inverso en Polea Alta', station: 'Cruce de Poleas Dual', sets: 3, minR: 15, maxR: 20, rir: 1, defW: 10, defBW: false, motion: 'rear_fly', equip: 'dumbbells', ago: ['rear_delt'], syn: ['rhomboids'], cue: 'Cruza los cables sin maneral y abre en diagonal hacia atrás.' },
+      { id: 'plank_6_g', name: 'Plancha Abdominal RKC (Segundos)', station: 'Zona Funcional Colchoneta', sets: 4, minR: 40, maxR: 55, rir: 1, defW: 0, defBW: true, motion: 'plank', equip: 'none', ago: ['abs', 'obliques'], syn: ['glutes', 'front_delt'], cue: 'Retroversión pélvica, contrae glúteos y abdomen al máximo.' }
     ],
     home: [
       { id: 'thruster_home', name: 'Thrusters con Mancuernas (HIIT)', sets: 4, minR: 12, maxR: 15, rir: 1, defW: 12, defBW: false, motion: 'thruster', equip: 'dumbbells', ago: ['quads', 'front_delt', 'glutes'], syn: ['triceps', 'abs'], cue: 'Potencia cardiovascular y resistencia muscular global.' },
@@ -637,7 +746,7 @@ const DEFAULT_MEALS = [
    ========================================================================== */
 let state = {
   env: 'gym',
-  dayIdx: 0,
+  dayIdx: 3,
   dayType: 'train',
   prs: {},          // { exId: { name, maxWeight, best1RM, bestReps, bwOnly } }
   logs: {},         // { 'YYYY-MM-DD': { exId: [{w, bw, r, rir, e1rm, dayName, env}] } }
@@ -645,7 +754,8 @@ let state = {
   bwMode: {},       // { exId: boolean }
   nutrition: {},
   customMeals: [...DEFAULT_MEALS],
-  bodyWeights: [{ date: TODAY_KEY, kg: 70.0 }]
+  bodyWeights: [{ date: TODAY_KEY, kg: 70.0 }],
+  aiConfig: { apiKey: '', lastReport: '', lastReportDate: '' }
 };
 
 const DB_NAME = 'Kinetix3D_DB';
@@ -666,6 +776,7 @@ function loadState(callback) {
     if (loaded && typeof loaded === 'object') {
       state = Object.assign({}, state, loaded);
       if (!state.bwMode) state.bwMode = {};
+      if (!state.aiConfig) state.aiConfig = { apiKey: '', lastReport: '', lastReportDate: '' };
     }
     callback();
   };
@@ -731,6 +842,13 @@ function getAllExercises() {
     [...d.gym, ...d.home].forEach((ex) => map.set(ex.id, ex));
   });
   return Array.from(map.values());
+}
+
+function resolveExerciseMeta(exId) {
+  const found = getAllExercises().find((e) => e.id === exId);
+  if (found) return found;
+  if (LEGACY_EXERCISES[exId]) return Object.assign({ id: exId }, LEGACY_EXERCISES[exId]);
+  return { id: exId, name: exId, ago: [], syn: [] };
 }
 
 function setEnv(env) {
@@ -871,6 +989,7 @@ function renderWorkout() {
           </div>
         </div>
         <div class="tag-row">
+          ${ex.station ? `<span class="tag eq">📍 ${ex.station}</span>` : ''}
           ${ex.ago.map((m) => `<span class="tag ago">${MUSCLE_NAMES[m]}</span>`).join('')}
           ${ex.syn.map((m) => `<span class="tag syn">${MUSCLE_NAMES[m]}</span>`).join('')}
         </div>
@@ -924,7 +1043,346 @@ function renderWorkout() {
 }
 
 /* ==========================================================================
-   5. CALENDARIO DE ENTRENAMIENTO, RACHAS E HISTORIAL DETALLADO
+   5. AGENTE DE IA SEMANAL (MOTOR BIOMECÁNICO LOCAL + GEMINI API OPCIONAL)
+   ========================================================================== */
+function getWeekBounds(weeksAgo = 0) {
+  const now = new Date();
+  const diffToMon = (now.getDay() + 6) % 7;
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMon - weeksAgo * 7);
+  const keys = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    keys.push(getLocalDateKey(d));
+  }
+  return {
+    start: keys[0],
+    end: keys[6],
+    keys
+  };
+}
+
+function analyzeWeekData(weekObj) {
+  const bw = getCurrentBodyWeight();
+  let trainedDays = 0;
+  let totalSets = 0;
+  let totalTonnage = 0;
+  let rirSum = 0;
+  let rirCount = 0;
+  const muscleSets = {};
+  Object.keys(MUSCLE_NAMES).forEach((m) => { muscleSets[m] = 0; });
+  const exercises = {}; // { exId: { name, sets, best1RM, maxW, maxR, avgRIR, bwOnly } }
+
+  weekObj.keys.forEach((dateKey) => {
+    const dayLog = state.logs[dateKey];
+    if (!dayLog) return;
+    let dayHasSets = false;
+    Object.entries(dayLog).forEach(([exId, sets]) => {
+      if (!Array.isArray(sets) || !sets.length) return;
+      dayHasSets = true;
+      const meta = resolveExerciseMeta(exId);
+      if (!exercises[exId]) {
+        exercises[exId] = { id: exId, name: meta.name, sets: 0, best1RM: 0, maxW: 0, maxR: 0, rirSum: 0, bwOnly: false };
+      }
+      sets.forEach((s) => {
+        totalSets++;
+        const load = s.bw ? bw : Number(s.w || 0);
+        const reps = Number(s.r || 0);
+        const rir = typeof s.rir === 'number' ? s.rir : 2;
+        const e1rm = s.e1rm || calcEpley1RM(load, reps);
+
+        totalTonnage += load * reps;
+        rirSum += rir;
+        rirCount++;
+
+        exercises[exId].sets++;
+        exercises[exId].best1RM = Math.max(exercises[exId].best1RM, e1rm);
+        exercises[exId].maxW = Math.max(exercises[exId].maxW, Number(s.w || 0));
+        exercises[exId].maxR = Math.max(exercises[exId].maxR, reps);
+        exercises[exId].rirSum += rir;
+        exercises[exId].bwOnly = Boolean(s.bw);
+
+        (meta.ago || []).forEach((m) => { if (muscleSets[m] !== undefined) muscleSets[m] += 1; });
+        (meta.syn || []).forEach((m) => { if (muscleSets[m] !== undefined) muscleSets[m] += 0.5; });
+      });
+    });
+    if (dayHasSets) trainedDays++;
+  });
+
+  // Nutrición promedio en días registrados de la semana
+  let nutriDays = 0, kcalSum = 0, protSum = 0;
+  weekObj.keys.forEach((dateKey) => {
+    const n = state.nutrition[dateKey];
+    if (n && n.kcal > 0) {
+      nutriDays++;
+      kcalSum += n.kcal;
+      protSum += n.prot;
+    }
+  });
+
+  return {
+    range: `${weekObj.start.slice(5)} al ${weekObj.end.slice(5)}`,
+    trainedDays,
+    totalSets,
+    totalTonnage: Math.round(totalTonnage),
+    avgRIR: rirCount ? Math.round((rirSum / rirCount) * 10) / 10 : null,
+    muscleSets,
+    exercises,
+    nutriDays,
+    avgKcal: nutriDays ? Math.round(kcalSum / nutriDays) : 0,
+    avgProt: nutriDays ? Math.round(protSum / nutriDays) : 0
+  };
+}
+
+function buildWeeklyAnalysis() {
+  const curr = analyzeWeekData(getWeekBounds(0));
+  const prev = analyzeWeekData(getWeekBounds(1));
+  const insights = [];
+  const nextWeekAdjustments = [];
+
+  // 1. Score global ponderado (Adherencia 40% + Intensidad/RIR 25% + Volumen 20% + Proteína 15%)
+  const adhScore = Math.min(40, Math.round((curr.trainedDays / 5) * 40));
+  const rirScore = curr.avgRIR === null ? 15 : (curr.avgRIR >= 1 && curr.avgRIR <= 2.5 ? 25 : 16);
+  const volScore = Math.min(20, Math.round((curr.totalSets / 75) * 20));
+  const protScore = curr.nutriDays === 0 ? 10 : Math.min(15, Math.round((curr.avgProt / 150) * 15));
+  const totalScore = curr.totalSets === 0 ? 0 : Math.min(100, adhScore + rirScore + volScore + protScore);
+
+  // 2. Insights de frecuencia y tonelaje
+  if (curr.totalSets === 0) {
+    insights.push({
+      type: 'warn',
+      text: 'Aún no hay series registradas en la semana calendario actual. Registra tu sesión de hoy para activar la comparativa de progresión.'
+    });
+  } else {
+    const deltaSets = curr.totalSets - prev.totalSets;
+    const setTrend = prev.totalSets > 0
+      ? ` (${deltaSets >= 0 ? '+' : ''}${deltaSets} series vs. semana anterior)`
+      : ' (primera semana base registrada)';
+    insights.push({
+      type: 'good',
+      text: `Frecuencia semanal: ${curr.trainedDays} días entrenados con ${curr.totalSets} series efectivas y ${curr.totalTonnage.toLocaleString()} kg de tonelaje acumulado${setTrend}.`
+    });
+
+    if (curr.avgRIR !== null) {
+      if (curr.avgRIR < 0.8) {
+        insights.push({
+          type: 'warn',
+          text: `Alerta de Fatiga (RIR medio ${curr.avgRIR}): estás llevando casi todas las series al fallo absoluto. Mantén RIR 1–2 en básicos para proteger el SNC.`
+        });
+      } else if (curr.avgRIR > 3.2) {
+        insights.push({
+          type: 'warn',
+          text: `Estímulo Conservador (RIR medio ${curr.avgRIR}): estás dejando más de 3 repeticiones en reserva. Acércate a RIR 1–2 para maximizar tensión mecánica.`
+        });
+      } else {
+        insights.push({
+          type: 'good',
+          text: `Autorregulación Óptima (RIR medio ${curr.avgRIR}): proximidad al fallo ideal para hipertrofia miofibrilar sin fatiga residual excesiva.`
+        });
+      }
+    }
+  }
+
+  // 3. Insights nutricionales y de peso corporal
+  if (curr.nutriDays > 0) {
+    if (curr.avgProt < 135) {
+      insights.push({
+        type: 'warn',
+        text: `Proteína semanal baja (${curr.avgProt} g/día en ${curr.nutriDays} días registrados vs. meta 150 g). Añade 1 Palma de Proteína (+28 g) diaria para optimizar síntesis proteica.`
+      });
+    } else {
+      insights.push({
+        type: 'good',
+        text: `Soporte proteico cumplido: promedio de ${curr.avgProt} g/día y ${curr.avgKcal} kcal en los días registrados.`
+      });
+    }
+  }
+
+  // 4. Análisis por ejercicio y prescripción para la próxima semana
+  const exValues = Object.values(curr.exercises);
+  exValues.forEach((ex) => {
+    const prevEx = prev.exercises[ex.id];
+    const avgRIR = Math.round((ex.rirSum / ex.sets) * 10) / 10;
+    let deltaText = 'Base inicial';
+    let prescription = '';
+
+    if (prevEx) {
+      const diffPct = Math.round(((ex.best1RM - prevEx.best1RM) / prevEx.best1RM) * 1000) / 10;
+      deltaText = `${diffPct >= 0 ? '+' : ''}${diffPct}% 1RM vs sem. ant.`;
+    }
+
+    if (ex.bwOnly) {
+      prescription = avgRIR >= 2
+        ? `Subir a ${ex.maxR + 2} reps o activar carga extra`
+        : `Consolidar ${ex.maxR + 1} reps limpias con PC`;
+    } else if (avgRIR >= 2) {
+      prescription = `Subir carga a ${ex.maxW + 2.5} kg (+2.5 kg)`;
+    } else if (avgRIR < 0.8 && prevEx && ex.best1RM <= prevEx.best1RM) {
+      prescription = `Descarga táctica (-10% → ${Math.round(ex.maxW * 0.9)} kg)`;
+    } else {
+      prescription = `Mantener ${ex.maxW} kg y buscar +1 rep`;
+    }
+
+    nextWeekAdjustments.push({
+      name: ex.name,
+      currentStat: ex.bwOnly ? `PC × ${ex.maxR} reps` : `${ex.maxW} kg × ${ex.maxR} (1RM: ${ex.best1RM} kg)`,
+      deltaText,
+      prescription
+    });
+  });
+
+  return { curr, prev, totalScore, insights, nextWeekAdjustments };
+}
+
+function renderAICoach() {
+  const analysis = buildWeeklyAnalysis();
+  const { curr, prev, totalScore, insights, nextWeekAdjustments } = analysis;
+
+  document.getElementById('ai-week-label').textContent = `Semana (${curr.range})`;
+  document.getElementById('ai-week-sub').textContent = prev.totalSets > 0
+    ? `Comparando vs. semana previa (${prev.range})`
+    : 'Semana de referencia activa';
+  document.getElementById('ai-score-val').textContent = totalScore > 0 ? totalScore : '—';
+
+  document.getElementById('ai-kpis').innerHTML = `
+    <div class="kpi-box">
+      <strong style="color:var(--accent);">${curr.trainedDays} / 6</strong>
+      <span>Días Activos</span>
+    </div>
+    <div class="kpi-box">
+      <strong style="color:var(--blue);">${curr.totalSets}</strong>
+      <span>Series Duras</span>
+    </div>
+    <div class="kpi-box">
+      <strong style="color:var(--synergist);">${curr.avgRIR !== null ? 'RIR ' + curr.avgRIR : '—'}</strong>
+      <span>Esfuerzo Medio</span>
+    </div>
+  `;
+
+  document.getElementById('ai-insights-list').innerHTML = insights.map((item) => `
+    <div class="ai-insight ${item.type}">${item.text}</div>
+  `).join('');
+
+  // Barras de volumen muscular prioritario
+  const priorityMuscles = ['chest', 'lats', 'quads', 'hamstrings', 'glutes', 'side_delt', 'biceps', 'triceps', 'abs', 'calves'];
+  document.getElementById('ai-volume-bars').innerHTML = priorityMuscles.map((mKey) => {
+    const val = curr.muscleSets[mKey] || 0;
+    const pct = Math.min(100, (val / 18) * 100);
+    const barColor = val < 6 ? 'var(--synergist)' : (val <= 18 ? 'var(--accent)' : 'var(--agonist)');
+    return `
+      <div class="vol-row">
+        <div class="vol-head">
+          <span>${MUSCLE_NAMES[mKey]}</span>
+          <strong style="color:${barColor};">${val} series</strong>
+        </div>
+        <div class="bar-bg" style="height:7px;">
+          <div class="bar-fill" style="width:${pct}%;background:${barColor};"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('ai-next-week-plan').innerHTML = nextWeekAdjustments.length
+    ? nextWeekAdjustments.map((item) => `
+        <div class="cal-ex-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:12px;">${item.name}</strong>
+            <span class="tag">${item.deltaText}</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Actual: ${item.currentStat}</div>
+          <div style="font-size:11px;color:var(--accent);font-weight:700;margin-top:2px;">→ Próxima semana: ${item.prescription}</div>
+        </div>
+      `).join('')
+    : '<span style="font-size:12px;color:var(--muted);">Registra tus series de esta semana para generar las progresiones automáticas de carga.</span>';
+
+  const keyInput = document.getElementById('gemini-key-input');
+  if (keyInput && state.aiConfig.apiKey) keyInput.value = state.aiConfig.apiKey;
+
+  const llmBox = document.getElementById('ai-llm-box');
+  if (state.aiConfig.lastReport) {
+    llmBox.style.display = 'block';
+    llmBox.innerHTML = `<div style="font-size:10px;color:var(--purple);font-weight:800;margin-bottom:6px;">ÚLTIMO ANÁLISIS IA (${state.aiConfig.lastReportDate})</div>` + formatSimpleMarkdown(state.aiConfig.lastReport);
+  }
+}
+
+function saveGeminiKey(val) {
+  state.aiConfig.apiKey = val.trim();
+  saveState();
+  showToast('API Key guardada localmente en tu dispositivo');
+}
+
+function buildAIPromptPayload() {
+  const analysis = buildWeeklyAnalysis();
+  const bw = getCurrentBodyWeight();
+  const summaryObj = {
+    perfil: { estatura_m: 1.75, peso_actual_kg: bw, objetivo: 'Hipertrofia estética (Modelo 4) y fuerza', frecuencia_meta: '5-6 días/semana' },
+    semana_actual: analysis.curr,
+    semana_anterior: analysis.prev,
+    ajustes_calculados: analysis.nextWeekAdjustments,
+    records_historicos: state.prs
+  };
+  return `Actúa como fisiólogo del ejercicio y entrenador especialista en biomecánica e hipertrofia. Analiza mi progreso semanal y dame recomendaciones concretas y concisas (sin introducciones largas ni relleno) sobre: 1) progresión de cargas/repeticiones, 2) balance de volumen muscular y recuperación, y 3) ajustes nutricionales. Datos JSON:\n${JSON.stringify(summaryObj, null, 2)}`;
+}
+
+function copyAIPrompt() {
+  const promptText = buildAIPromptPayload();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(promptText).then(() => {
+      showToast('📋 Reporte semanal copiado — pégalo en Gemini/Claude');
+    }).catch(() => showToast('No se pudo acceder al portapapeles', '#FF3B30'));
+  }
+}
+
+function formatSimpleMarkdown(text) {
+  const escaped = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  return escaped.split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+}
+
+async function askGeminiCoach() {
+  const apiKey = (state.aiConfig.apiKey || '').trim();
+  if (!apiKey) {
+    showToast('Ingresa tu API Key o usa "Copiar Prompt IA"', '#FF9F0A');
+    return;
+  }
+  const btn = document.getElementById('btn-ask-gemini');
+  const box = document.getElementById('ai-llm-box');
+  btn.disabled = true;
+  btn.textContent = '⏳ Analizando...';
+  box.style.display = 'block';
+  box.innerHTML = '<p style="color:var(--muted);">Procesando telemetría semanal y curvas de volumen...</p>';
+
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: buildAIPromptPayload() }] }],
+        generationConfig: { temperature: 0.4, maxOutputTokens: 900 }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.candidates || !data.candidates[0]) {
+      throw new Error(data.error ? data.error.message : 'Error de respuesta de la API');
+    }
+    const reply = data.candidates[0].content.parts.map((p) => p.text).join('');
+    state.aiConfig.lastReport = reply;
+    state.aiConfig.lastReportDate = TODAY_KEY;
+    saveState();
+    box.innerHTML = `<div style="font-size:10px;color:var(--purple);font-weight:800;margin-bottom:6px;">ANÁLISIS GEMINI (${TODAY_KEY})</div>` + formatSimpleMarkdown(reply);
+    showToast('✨ Diagnóstico semanal completado');
+  } catch (err) {
+    box.innerHTML = `<p style="color:#FF6961;">No se pudo conectar con Gemini (${err.message}). Verifica tu conexión o API Key.</p>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✨ Analizar con Gemini';
+  }
+}
+
+/* ==========================================================================
+   6. CALENDARIO DE ENTRENAMIENTO, RACHAS E HISTORIAL DETALLADO
    ========================================================================== */
 let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth();
@@ -970,7 +1428,7 @@ function renderCalendarAndStreaks() {
   document.getElementById('cal-month-title').textContent = `${monthNames[calMonth]} ${calYear}`;
 
   const firstDay = new Date(calYear, calMonth, 1);
-  const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
+  const startOffset = (firstDay.getDay() + 6) % 7;
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
 
   let monthCount = 0;
@@ -992,10 +1450,8 @@ function renderCalendarAndStreaks() {
   document.getElementById('cal-grid').innerHTML = cellsHtml;
   document.getElementById('streak-month').textContent = `${monthCount} ${monthCount === 1 ? 'día' : 'días'}`;
 
-  // Detalle del día seleccionado
   const detailBox = document.getElementById('cal-detail');
   const dayLogs = state.logs[selectedCalDate];
-  const allExMap = new Map(getAllExercises().map((e) => [e.id, e]));
 
   if (!dayLogs || !hasWorkoutOnDate(selectedCalDate)) {
     detailBox.innerHTML = `
@@ -1017,12 +1473,11 @@ function renderCalendarAndStreaks() {
       <span class="tag">${envLabel}</span>
     </div>
     ${entries.map(([exId, sets]) => {
-      const exObj = allExMap.get(exId);
-      const exName = exObj ? exObj.name : exId;
+      const meta = resolveExerciseMeta(exId);
       return `
         <div class="cal-ex-row">
           <div style="display:flex;justify-content:space-between;font-weight:700;">
-            <span>${exName}</span>
+            <span>${meta.name}</span>
             <span style="color:var(--accent);">${sets.length} ${sets.length === 1 ? 'serie' : 'series'}</span>
           </div>
           <div style="font-size:11px;color:var(--muted);margin-top:3px;">
@@ -1035,7 +1490,7 @@ function renderCalendarAndStreaks() {
 }
 
 /* ==========================================================================
-   6. NUTRICIÓN ÁGIL "CERO BÁSCULA" (2600 / 2300 KCAL · 150G PROTEÍNA)
+   7. NUTRICIÓN ÁGIL "CERO BÁSCULA" (2600 / 2300 KCAL · 150G PROTEÍNA)
    ========================================================================== */
 function getTodayNutri() {
   if (!state.nutrition[TODAY_KEY]) state.nutrition[TODAY_KEY] = { kcal: 0, prot: 0, carbs: 0, fat: 0 };
@@ -1109,7 +1564,7 @@ function renderNutrition() {
 }
 
 /* ==========================================================================
-   7. PROGRESO CORPORAL, TABLA DE PR Y RESPALDO .JSON
+   8. PROGRESO CORPORAL, TABLA DE PR Y RESPALDO .JSON
    ========================================================================== */
 function logBodyWeight() {
   const val = parseFloat(document.getElementById('bw-input').value);
@@ -1138,7 +1593,9 @@ function renderDataTab() {
 }
 
 function exportJSON() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const exportCopy = JSON.parse(JSON.stringify(state));
+  if (exportCopy.aiConfig) exportCopy.aiConfig.apiKey = ''; // No expone API key en backups
+  const blob = new Blob([JSON.stringify(exportCopy, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `kinetix3d-backup-${TODAY_KEY}.json`;
@@ -1154,10 +1611,13 @@ function importJSON(event) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (!parsed || typeof parsed !== 'object' || !parsed.prs) throw new Error();
+      const keptKey = state.aiConfig ? state.aiConfig.apiKey : '';
       state = Object.assign({}, state, parsed);
       if (!state.bwMode) state.bwMode = {};
+      if (!state.aiConfig) state.aiConfig = { apiKey: keptKey, lastReport: '', lastReportDate: '' };
+      if (!state.aiConfig.apiKey && keptKey) state.aiConfig.apiKey = keptKey;
       saveState();
-      renderDayStrip(); renderWorkout(); renderNutrition(); renderCalendarAndStreaks(); renderDataTab();
+      renderDayStrip(); renderWorkout(); renderNutrition(); renderCalendarAndStreaks(); renderDataTab(); renderAICoach();
       showToast('Respaldo .JSON restaurado correctamente');
     } catch (err) {
       showToast('Archivo .JSON inválido', '#FF3B30');
@@ -1167,7 +1627,7 @@ function importJSON(event) {
 }
 
 /* ==========================================================================
-   8. TEMPORIZADOR DE DESCANSO CON VIBRACIÓN HÁPTICA
+   9. TEMPORIZADOR DE DESCANSO CON VIBRACIÓN HÁPTICA
    ========================================================================== */
 let timerInterval = null;
 let timerSeconds = 90;
@@ -1200,7 +1660,7 @@ function stopTimer() {
 }
 
 /* ==========================================================================
-   9. MOTOR ANATÓMICO 3D PROCEDURAL & CINEMÁTICA JERÁRQUICA (THREE.JS)
+   10. MOTOR ANATÓMICO 3D PROCEDURAL & CINEMÁTICA JERÁRQUICA (THREE.JS)
    ========================================================================== */
 let scene, camera, renderer, rig, equipment, activeEx3D;
 let isPaused = false, simSpeed = 1.0, simTime = 0, is3DActive = false;
@@ -1263,7 +1723,8 @@ function init3DEngine() {
   const sel = document.getElementById('sim-select');
   const all = getAllExercises();
   sel.innerHTML = all.map((e) => `<option value="${e.id}">${e.name}</option>`).join('');
-  activeEx3D = all[0];
+  activeEx3D = PROGRAM[state.dayIdx][state.env][0] || all[0];
+  sel.value = activeEx3D.id;
   applyMuscleHighlights(activeEx3D);
 
   window.addEventListener('resize', () => {
@@ -1360,6 +1821,7 @@ function buildMaleAthleticRig() {
     pelvis.add(hip);
 
     addMusclePart(hip, 'quads', cap, [0, -0.20, 0.024], [0.078, 0.145, 0.076]);
+    addMusclePart(hip, 'adductors', cap, [-s * 0.032, -0.17, 0.006], [0.048, 0.125, 0.052], [0, 0, s * 0.14]);
     addMusclePart(hip, 'hamstrings', cap, [0, -0.20, -0.026], [0.072, 0.145, 0.072]);
 
     const knee = new THREE.Group();
@@ -1539,6 +2001,14 @@ function updateBiomechanicalFrame(phase) {
     armR.shoulder.rotation.set(shX, 0, -shZ);
     armL.elbow.rotation.set(elX, 0, -0.2 * (1 - phase));
     armR.elbow.rotation.set(elX, 0, 0.2 * (1 - phase));
+  } else if (m === 'cable_fly') {
+    pelvis.rotation.x = 0.14;
+    const shX = -1.25;
+    const shZ = 1.18 * (1 - phase) + 0.12 * phase;
+    armL.shoulder.rotation.set(shX, 0, shZ);
+    armR.shoulder.rotation.set(shX, 0, -shZ);
+    armL.elbow.rotation.set(-0.32, 0, -0.28);
+    armR.elbow.rotation.set(-0.32, 0, 0.28);
   } else if (m === 'pushup') {
     const theta = Math.PI / 2 - 0.12 - 0.16 * phase;
     root.rotation.x = theta;
@@ -1566,7 +2036,17 @@ function updateBiomechanicalFrame(phase) {
     armR.shoulder.rotation.set(-1.48, 0, -0.12);
     armL.elbow.rotation.set(-1.55, 0, 0);
     armR.elbow.rotation.set(-1.55, 0, 0);
-    abdomen.rotation.x = -0.04 * phase; // Retroversión pélvica isométrica RKC
+    abdomen.rotation.x = -0.04 * phase;
+  } else if (m === 'ab_wheel') {
+    const reach = phase;
+    pelvis.position.set(0, 0.48 - 0.24 * reach, -0.35 + 0.28 * reach);
+    pelvis.rotation.x = 0.35 + 0.98 * reach;
+    legL.hip.rotation.x = -0.35 - 0.98 * reach;
+    legR.hip.rotation.x = -0.35 - 0.98 * reach;
+    legL.knee.rotation.x = 1.65;
+    legR.knee.rotation.x = 1.65;
+    armL.shoulder.rotation.set(-1.45 - 1.25 * reach, 0, 0.12);
+    armR.shoulder.rotation.set(-1.45 - 1.25 * reach, 0, -0.12);
   } else if (m === 'overhead_press') {
     const shX = -2.1 - 0.92 * phase;
     const shZ = 0.45 * (1 - phase);
@@ -1625,6 +2105,46 @@ function updateBiomechanicalFrame(phase) {
     armR.shoulder.rotation.set(-0.08 * phase, 0, -0.08);
     armL.elbow.rotation.set(elX, 0, 0);
     armR.elbow.rotation.set(elX, 0, 0);
+  } else if (m === 'preacher_curl') {
+    pelvis.position.y = 0.62;
+    pelvis.rotation.x = 0.25;
+    legL.hip.rotation.x = -1.55; legL.knee.rotation.x = 1.45;
+    legR.hip.rotation.x = -1.55; legR.knee.rotation.x = 1.45;
+    armL.shoulder.rotation.set(-0.78, 0, 0.06);
+    armR.shoulder.rotation.set(-0.78, 0, -0.06);
+    const elX = -0.35 - 1.95 * phase;
+    armL.elbow.rotation.set(elX, 0, 0);
+    armR.elbow.rotation.set(elX, 0, 0);
+  } else if (m === 'leg_ext') {
+    pelvis.position.y = 0.58;
+    legL.hip.rotation.x = -1.48;
+    legR.hip.rotation.x = -1.48;
+    const kneeFlex = 1.52 * (1 - phase) + 0.08 * phase;
+    legL.knee.rotation.x = kneeFlex;
+    legR.knee.rotation.x = kneeFlex;
+  } else if (m === 'leg_curl') {
+    root.rotation.x = Math.PI / 2;
+    root.position.set(0, 0.42, -0.55);
+    const kneeFlex = 0.12 + 1.85 * phase;
+    legL.knee.rotation.x = kneeFlex;
+    legR.knee.rotation.x = kneeFlex;
+  } else if (m === 'hip_thrust') {
+    root.rotation.x = -1.18 + 0.35 * phase;
+    root.position.set(0, 0.12 + 0.14 * phase, 0.85);
+    legL.hip.rotation.x = 1.85 - 0.65 * phase;
+    legR.hip.rotation.x = 1.85 - 0.65 * phase;
+    legL.knee.rotation.x = 1.52;
+    legR.knee.rotation.x = 1.52;
+  } else if (m === 'sled_push') {
+    const stride = Math.sin(simTime * 1.6);
+    pelvis.rotation.x = 0.62;
+    pelvis.position.y = 0.86;
+    armL.shoulder.rotation.set(-1.35, 0, 0.1);
+    armR.shoulder.rotation.set(-1.35, 0, -0.1);
+    legL.hip.rotation.x = -0.65 + 0.55 * stride;
+    legL.knee.rotation.x = Math.max(0.15, 0.75 - 0.55 * stride);
+    legR.hip.rotation.x = -0.65 - 0.55 * stride;
+    legR.knee.rotation.x = Math.max(0.15, 0.75 + 0.55 * stride);
   } else if (m === 'squat' || m === 'thruster') {
     const squatDepth = m === 'thruster' ? Math.max(0, 1 - phase * 1.6) : phase;
     const hipAng = -1.35 * squatDepth;
@@ -1726,7 +2246,7 @@ function selectSimExercise(exId) {
 
 function openExerciseIn3D(exId) {
   selectSimExercise(exId);
-  const btn = document.querySelectorAll('.nav-btn')[1];
+  const btn = document.querySelector('.nav-btn[data-tab="3d"]');
   switchTab('3d', btn);
 }
 
@@ -1752,7 +2272,7 @@ function animate(now) {
 }
 
 /* ==========================================================================
-   10. NAVEGACIÓN & ARRANQUE OFFLINE
+   11. NAVEGACIÓN & ARRANQUE OFFLINE
    ========================================================================== */
 function switchTab(tabId, btnEl) {
   document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
@@ -1760,6 +2280,7 @@ function switchTab(tabId, btnEl) {
   document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
   if (btnEl) btnEl.classList.add('active');
   is3DActive = (tabId === '3d');
+  if (tabId === 'ai') renderAICoach();
   if (is3DActive && renderer) {
     const canvas = document.getElementById('gl-canvas');
     camera.aspect = canvas.parentElement.clientWidth / canvas.parentElement.clientHeight;
@@ -1783,6 +2304,7 @@ loadState(() => {
   renderNutrition();
   renderCalendarAndStreaks();
   renderDataTab();
+  renderAICoach();
   init3DEngine();
   requestAnimationFrame(animate);
 });
